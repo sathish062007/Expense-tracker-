@@ -1,0 +1,141 @@
+/* ==========================================================================
+   HASATZ EXPENSE - Premium Fintech Design Tokens (Light & Dark Modes)
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+
+  /* Premium Fintech Accent Palette */
+  --brand-primary: #0f766e;
+  --brand-primary-hover: #115e59;
+  --brand-soft: rgba(15, 118, 110, 0.1);
+  --brand-tint: #f0fdfa;
+  --gold-accent: #d97706;
+  --gold-soft: rgba(217, 119, 6, 0.12);
+
+  /* Obsidian Sidebar (Luxury Contrast in Light & Dark) */
+  --sidebar-bg: #0f172a;
+  --sidebar-surface: #1e293b;
+  --sidebar-border: rgba(148, 163, 184, 0.14);
+  --sidebar-text: #f8fafc;
+  --sidebar-muted: #94a3b8;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active-bg: rgba(20, 184, 166, 0.16);
+  --sidebar-active-text: #5eead4;
+
+  /* Semantic Financial Colors */
+  --income-color: #059669;
+  --income-bg: #ecfdf5;
+
+  --expense-color: #e11d48;
+  --expense-bg: #fff1f2;
+
+  --savings-color: #0284c7;
+  --savings-bg: #f0f9ff;
+
+  --balance-color: #0f172a;
+  --balance-bg: #f1f5f9;
+
+  --warning-color: #d97706;
+  --warning-bg: #fffbeb;
+  --danger-color: #dc2626;
+  --danger-bg: #fef2f2;
+  --success-color: #059669;
+  --success-bg: #ecfdf5;
+
+  /* Workspace Surfaces (Light Mode) */
+  --bg-app: #f3f4f6;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f8fafc;
+  --bg-elevated: #ffffff;
+  --bg-header: rgba(255, 255, 255, 0.9);
+  --bg-input: #f8fafc;
+  --bg-hover: #f1f5f9;
+  --bg-modal-overlay: rgba(15, 23, 42, 0.56);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --border-subtle: #f1f5f9;
+
+  /* Premium Multi-Layered Shadows */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px -6px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 14px 28px -10px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.22);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Layout */
+  --sidebar-width: 262px;
+  --topbar-height: 70px;
+  --bottom-nav-height: 66px;
+
+  /* Functional Transitions */
+  --transition-fast: 140ms ease;
+  --transition-base: 200ms ease;
+}
+
+/* Dark Mode Theme */
+[data-theme="dark"] {
+  --brand-primary: #14b8a6;
+  --brand-primary-hover: #0d9488;
+  --brand-soft: rgba(20, 184, 166, 0.14);
+  --brand-tint: #102024;
+  --gold-accent: #fbbf24;
+  --gold-soft: rgba(251, 191, 36, 0.14);
+
+  --sidebar-bg: #080c12;
+  --sidebar-surface: #111827;
+  --sidebar-border: rgba(148, 163, 184, 0.12);
+
+  --bg-app: #0b1018;
+  --bg-surface: #121924;
+  --bg-surface-alt: #182130;
+  --bg-elevated: #1b2434;
+  --bg-header: rgba(18, 25, 36, 0.9);
+  --bg-input: #0e141e;
+  --bg-hover: #1e293b;
+  --bg-modal-overlay: rgba(2, 6, 14, 0.76);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --border-color: #232d3f;
+  --border-strong: #334155;
+  --border-subtle: #1a2230;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.44);
+  --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.62);
+
+  --income-color: #34d399;
+  --income-bg: rgba(16, 185, 129, 0.14);
+
+  --expense-color: #fb7185;
+  --expense-bg: rgba(244, 63, 94, 0.14);
+
+  --savings-color: #38bdf8;
+  --savings-bg: rgba(56, 189, 248, 0.14);
+
+  --balance-color: #f1f5f9;
+  --balance-bg: rgba(148, 163, 184, 0.14);
+
+  --warning-color: #fbbf24;
+  --warning-bg: rgba(245, 158, 11, 0.16);
+  --danger-color: #f87171;
+  --danger-bg: rgba(239, 68, 68, 0.16);
+  --success-color: #34d399;
+  --success-bg: rgba(16, 185, 129, 0.16);
+}
