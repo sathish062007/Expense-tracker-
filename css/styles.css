@@ -1515,7 +1515,7 @@ canvas {
 
 .dashboard-grid-secondary {
   display: grid;
-  grid-template-columns: 1fr 1.25fr;
+  grid-template-columns: 1fr;
   gap: 18px;
 }
 

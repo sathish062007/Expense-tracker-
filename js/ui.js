@@ -262,50 +262,6 @@
       .join('');
   }
 
-  function renderDashboardBudgetWidget(categorySpendMap, totalExpense, budgets) {
-    const overallText = document.getElementById('dashBudgetSpent');
-    const overallLimit = document.getElementById('dashBudgetLimit');
-    const overallBar = document.getElementById('dashBudgetBar');
-    const listEl = document.getElementById('dashCategoryBudgets');
-
-    if (overallText && overallLimit && overallBar) {
-      overallText.textContent = formatMoney(totalExpense);
-      overallLimit.textContent =
-        budgets.monthlyBudget > 0
-          ? `of ${formatMoney(budgets.monthlyBudget)} budget`
-          : 'No monthly budget set yet';
-      const pct = budgets.monthlyBudget > 0 ? (totalExpense / budgets.monthlyBudget) * 100 : 0;
-      overallBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-      overallBar.className = `progress-fill ${pct >= 100 ? 'danger' : pct >= 75 ? 'warning' : ''}`;
-    }
-
-    if (!listEl) return;
-    const rows = global.HasatzConstants.EXPENSE_CATEGORIES.map((cat) => {
-      const spent = categorySpendMap[cat.id] || 0;
-      const limit = Number(budgets.categories[cat.id]) || 0;
-      const pct = limit > 0 ? (spent / limit) * 100 : 0;
-      const statusClass = pct >= 100 ? 'danger' : pct >= 75 ? 'warning' : '';
-      return `
-        <div class="budget-item-row">
-          <div class="budget-item-top">
-            <span class="budget-cat-label">
-              <span class="cat-badge-dot" style="background:${cat.color};"></span>
-              ${escapeHtml(cat.label)}
-            </span>
-            <span class="budget-amounts">
-              <strong>${escapeHtml(formatMoney(spent))}</strong> / ${escapeHtml(formatMoney(limit))}
-            </span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill ${statusClass}" style="width:${Math.min(100, Math.max(0, pct))}%"></div>
-          </div>
-        </div>
-      `;
-    });
-
-    listEl.innerHTML = rows.join('');
-  }
-
   function renderRecentTransactions(transactions) {
     const container = document.getElementById('recentTxList');
     if (!container) return;
@@ -613,7 +569,6 @@
     renderUserProfile,
     renderDashboardKPIs,
     renderDonutLegend,
-    renderDashboardBudgetWidget,
     renderRecentTransactions,
     renderHistoryList,
     renderAnalyticsModelSection,

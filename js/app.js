@@ -13,7 +13,7 @@
   const VIEW_META = {
     dashboard: {
       title: 'Financial Overview',
-      subtitle: 'Your monthly ₹ income, expenses, savings & budget health'
+      subtitle: 'Your monthly ₹ income, expenses & savings'
     },
     transactions: {
       title: 'Smart Transaction Ledger',
@@ -349,7 +349,6 @@
 
     UI.renderDashboardKPIs(metrics, state.budgets);
     UI.renderDonutLegend(donutItems, metrics.totalExpense);
-    UI.renderDashboardBudgetWidget(metrics.categorySpendMap, metrics.totalExpense, state.budgets);
     UI.renderRecentTransactions(monthTxs);
 
     const filteredHistory = getFilteredHistoryTransactions();
