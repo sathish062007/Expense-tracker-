@@ -117,10 +117,6 @@
 
     UI.renderUserProfile(user);
     switchView('dashboard');
-
-    if (!state.budgets.budgetConfigured && state.budgets.monthlyBudget <= 0) {
-      openBudgetSetupModal();
-    }
   }
 
   function lockAppToAuth() {
@@ -680,63 +676,6 @@
   }
 
   /* ------------------------------------------------------------------------
-     Post-Login Monthly Budget Setup Popup
-     ------------------------------------------------------------------------ */
-  function openBudgetSetupModal() {
-    const modal = document.getElementById('budgetSetupModalBackdrop');
-    if (!modal) return;
-    const errorEl = document.getElementById('budgetSetupError');
-    if (errorEl) errorEl.textContent = '';
-    const budgetInput = document.getElementById('setupMonthlyBudgetInput');
-    const goalInput = document.getElementById('setupSavingsGoalInput');
-    const currentBudget = state.budgets.monthlyBudget > 0 ? state.budgets.monthlyBudget : '';
-    if (budgetInput) budgetInput.value = currentBudget;
-    if (goalInput) goalInput.value = state.budgets.savingsGoal > 0 ? state.budgets.savingsGoal : '';
-    syncBudgetSetupQuickChips(String(currentBudget));
-
-    modal.classList.add('open');
-    modal.setAttribute('aria-hidden', 'false');
-    setTimeout(() => budgetInput && budgetInput.focus(), 80);
-  }
-
-  function syncBudgetSetupQuickChips(valStr) {
-    document.querySelectorAll('#budgetSetupQuickChips .quick-amt-chip').forEach((chip) => {
-      chip.classList.toggle('active', chip.getAttribute('data-budget-amt') === String(valStr || '').trim());
-    });
-  }
-
-  function closeBudgetSetupModal() {
-    const modal = document.getElementById('budgetSetupModalBackdrop');
-    if (!modal) return;
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden', 'true');
-  }
-
-  function handleBudgetSetupSubmit(e) {
-    e.preventDefault();
-    if (!state.currentUser) return;
-    const errorEl = document.getElementById('budgetSetupError');
-    const monthlyVal = parseFloat(document.getElementById('setupMonthlyBudgetInput').value);
-    const goalVal = parseFloat(document.getElementById('setupSavingsGoalInput').value) || 0;
-
-    if (isNaN(monthlyVal) || monthlyVal <= 0) {
-      if (errorEl) errorEl.textContent = 'Please enter a monthly budget amount greater than ₹0.';
-      return;
-    }
-
-    state.budgets = {
-      ...state.budgets,
-      budgetConfigured: true,
-      monthlyBudget: Math.round(monthlyVal * 100) / 100,
-      savingsGoal: Math.max(0, Math.round(goalVal * 100) / 100)
-    };
-    persistCurrentBundle();
-    closeBudgetSetupModal();
-    renderAll();
-    UI.showToast(`Monthly budget set to ${UI.formatMoney(state.budgets.monthlyBudget)}`, 'success');
-  }
-
-  /* ------------------------------------------------------------------------
      Confirm Modal
      ------------------------------------------------------------------------ */
   function openConfirmModal({ title, message, confirmLabel, onConfirm }) {
@@ -1274,11 +1213,6 @@
       UI.renderHistoryList(getFilteredHistoryTransactions(), state.filters.sort);
     });
 
-    const walletBudgetTile = document.getElementById('walletSetBudgetTile');
-    if (walletBudgetTile) {
-      walletBudgetTile.addEventListener('click', openBudgetSetupModal);
-    }
-
     // Analytics Income / Expense Pill Toggle
     document.querySelectorAll('[data-analytics-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1314,28 +1248,6 @@
     // Budgets Form
     document.getElementById('budgetsForm').addEventListener('submit', handleSaveBudgets);
 
-    // Budget Setup Popup Modal
-    document.getElementById('budgetSetupForm').addEventListener('submit', handleBudgetSetupSubmit);
-    document.getElementById('closeBudgetSetupBtn').addEventListener('click', closeBudgetSetupModal);
-    document.getElementById('skipBudgetSetupBtn').addEventListener('click', closeBudgetSetupModal);
-    document.getElementById('goBudgetsSetupBtn').addEventListener('click', () => {
-      closeBudgetSetupModal();
-      switchView('budgets');
-    });
-    document.getElementById('budgetSetupQuickChips').addEventListener('click', (e) => {
-      const chip = e.target.closest('.quick-amt-chip[data-budget-amt]');
-      if (!chip) return;
-      const val = chip.getAttribute('data-budget-amt');
-      document.getElementById('setupMonthlyBudgetInput').value = val;
-      syncBudgetSetupQuickChips(val);
-    });
-    document.getElementById('setupMonthlyBudgetInput').addEventListener('input', (e) => {
-      syncBudgetSetupQuickChips(e.target.value);
-    });
-    document.getElementById('budgetSetupModalBackdrop').addEventListener('click', (e) => {
-      if (e.target.id === 'budgetSetupModalBackdrop') closeBudgetSetupModal();
-    });
-
     // CSV Export
     document.getElementById('historyExportBtn').addEventListener('click', () => handleExportCSV(true));
     document.getElementById('settingsExportAllBtn').addEventListener('click', () => {
@@ -1366,7 +1278,6 @@
       if (e.key === 'Escape') {
         closeTransactionModal();
         closeConfirmModal();
-        closeBudgetSetupModal();
         closeCropModal();
       }
     });
