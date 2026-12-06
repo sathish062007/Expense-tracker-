@@ -1,5 +1,5 @@
 /* ==========================================================================
-   HASATZ EXPENSE - Constants, Categories, Tags, Presets (Indian Rupee INR)
+   HASATZ EXPENSE - Constants, Categories, Premium Duotone Icons (INR)
    ========================================================================== */
 
 (function (global) {
@@ -11,49 +11,49 @@
       label: 'Food',
       color: '#ea580c',
       bg: 'rgba(234, 88, 12, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a7 7 0 0 1-14 0Z" fill="currentColor" fill-opacity="0.16"/><path d="M4 11h16a7 7 0 0 1-14 0Z"/><path d="M7 18h10"/><path d="M9 5c0 1.2 1 1.8 1 3"/><path d="M14 4c0 1.3 1 2 1 3.5"/></svg>'
     },
     {
       id: 'Shopping',
       label: 'Shopping',
       color: '#db2777',
       bg: 'rgba(219, 39, 119, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-1.2 12.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 7Z" fill="currentColor" fill-opacity="0.16"/><path d="M5 7h14l-1.2 12.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 7Z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/><path d="M9.5 11.5a2.5 2.5 0 0 0 5 0"/></svg>'
     },
     {
       id: 'Travel',
       label: 'Travel',
       color: '#0891b2',
       bg: 'rgba(8, 145, 178, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6 15.5 8.5" fill="currentColor" fill-opacity="0.3"/></svg>'
     },
     {
       id: 'Bills',
       label: 'Bills',
       color: '#dc2626',
       bg: 'rgba(220, 38, 38, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M14 8H8"/><path d="M16 12H8"/><path d="M13 16H8"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-2.3-1.6L14.3 21 12 19.4 9.7 21l-2.4-1.6L5 21V3Z" fill="currentColor" fill-opacity="0.14"/><path d="M5 3h14v18l-2.3-1.6L14.3 21 12 19.4 9.7 21l-2.4-1.6L5 21V3Z"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h3.5"/></svg>'
     },
     {
       id: 'Education',
       label: 'Education',
       color: '#0f766e',
       bg: 'rgba(15, 118, 110, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z" fill="currentColor" fill-opacity="0.15"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3Z"/><path d="M9 8h7"/></svg>'
     },
     {
       id: 'Entertainment',
       label: 'Entertainment',
       color: '#7c3aed',
       bg: 'rgba(124, 58, 237, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3" fill="currentColor" fill-opacity="0.14"/><rect x="3" y="5" width="18" height="14" rx="3"/><polygon points="10 9.5 15.5 12 10 14.5 10 9.5" fill="currentColor"/></svg>'
     },
     {
       id: 'Others',
       label: 'Others',
       color: '#475569',
       bg: 'rgba(71, 85, 105, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2" fill="currentColor" fill-opacity="0.18"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" fill="currentColor" fill-opacity="0.18"/></svg>'
     }
   ];
 
@@ -63,61 +63,60 @@
       label: 'Salary',
       color: '#059669',
       bg: 'rgba(5, 150, 105, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3" fill="currentColor" fill-opacity="0.15"/><rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M2.5 10h19"/><path d="M15.5 14.5h3"/></svg>'
     },
     {
       id: 'Freelance',
       label: 'Freelance',
       color: '#0d9488',
       bg: 'rgba(13, 148, 136, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="12" x="3" y="4" rx="2" ry="2"/><line x1="2" x2="22" y1="20" y2="20"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="11.5" rx="2.5" fill="currentColor" fill-opacity="0.15"/><rect x="3.5" y="4.5" width="17" height="11.5" rx="2.5"/><path d="M2 19.5h20"/></svg>'
     },
     {
       id: 'Investments',
       label: 'Investments',
       color: '#0284c7',
       bg: 'rgba(2, 132, 199, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" fill-opacity="0.12"/><path d="m7 15 3.5-3.5 3 2.5L17.5 9"/><path d="M14.5 9h3v3"/></svg>'
     },
     {
       id: 'Business',
       label: 'Business',
       color: '#16a34a',
       bg: 'rgba(22, 163, 74, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2.5" fill="currentColor" fill-opacity="0.15"/><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8.5 7V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/></svg>'
     },
     {
       id: 'Gifts & Bonus',
       label: 'Gifts & Bonus',
       color: '#7c3aed',
       bg: 'rgba(124, 58, 237, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect width="20" height="5" x="2" y="7"/><line x1="12" x2="12" y1="22" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1" fill="currentColor" fill-opacity="0.16"/><path d="M5 12h14v8a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20v-8Z"/><path d="M12 8v13.5"/><path d="M12 8H8.5a2 2 0 1 1 0-4C11 4 12 8 12 8Z"/><path d="M12 8h3.5a2 2 0 1 0 0-4C13 4 12 8 12 8Z"/></svg>'
     },
     {
       id: 'Other Income',
       label: 'Other Income',
       color: '#2563eb',
       bg: 'rgba(37, 99, 235, 0.12)',
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>'
+      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.14"/><circle cx="12" cy="12" r="9"/><path d="M9 8.5h6M9 11.5h6M11 11.5c2 0 2 4-2 4l4 3"/></svg>'
     }
   ];
 
   const PAYMENT_METHODS = ['UPI', 'Card', 'Net Banking', 'Cash', 'Wallet'];
+
+  const PAYMENT_MODE_ICONS = {
+    UPI: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" fill="currentColor" fill-opacity="0.2"/></svg>',
+    Card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5" fill="currentColor" fill-opacity="0.16"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+    'Net Banking': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18L12 4 3 10Z" fill="currentColor" fill-opacity="0.18"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 18h18"/></svg>',
+    Cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="currentColor" fill-opacity="0.16"/><circle cx="12" cy="12" r="2.5"/></svg>',
+    Wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="currentColor" fill-opacity="0.16"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3Z"/></svg>'
+  };
 
   const TX_TAGS = [
     { id: 'Essential', label: 'Essential Need', color: '#0f766e', bg: 'rgba(15, 118, 110, 0.12)' },
     { id: 'Lifestyle', label: 'Lifestyle / Want', color: '#d97706', bg: 'rgba(217, 119, 6, 0.12)' },
     { id: 'Recurring', label: 'Recurring Bill', color: '#4f46e5', bg: 'rgba(79, 70, 229, 0.12)' },
     { id: 'Savings', label: 'Growth / Income', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)' }
-  ];
-
-  const QUICK_PRESETS = [
-    { label: 'Chai & Snacks', type: 'expense', category: 'Food', amount: 50, method: 'UPI', tag: 'Lifestyle' },
-    { label: 'Auto / Metro', type: 'expense', category: 'Travel', amount: 120, method: 'UPI', tag: 'Essential' },
-    { label: 'Groceries', type: 'expense', category: 'Food', amount: 650, method: 'UPI', tag: 'Essential' },
-    { label: 'Wi-Fi / Mobile', type: 'expense', category: 'Bills', amount: 799, method: 'UPI', tag: 'Recurring' },
-    { label: 'Movie / OTT', type: 'expense', category: 'Entertainment', amount: 299, method: 'Card', tag: 'Lifestyle' },
-    { label: 'Monthly Salary', type: 'income', category: 'Salary', amount: '', method: 'Net Banking', tag: 'Savings' }
   ];
 
   const QUICK_AMOUNTS = [100, 500, 1000, 2500];
@@ -130,16 +129,17 @@
   };
 
   const DEFAULT_BUDGETS = {
-    monthlyBudget: 30000,
-    savingsGoal: 10000,
+    budgetConfigured: false,
+    monthlyBudget: 0,
+    savingsGoal: 0,
     categories: {
-      Food: 6000,
-      Shopping: 4000,
-      Travel: 3500,
-      Bills: 9000,
-      Education: 3000,
-      Entertainment: 2500,
-      Others: 2000
+      Food: 0,
+      Shopping: 0,
+      Travel: 0,
+      Bills: 0,
+      Education: 0,
+      Entertainment: 0,
+      Others: 0
     }
   };
 
@@ -152,16 +152,21 @@
     return TX_TAGS.find((t) => t.id === tagId) || TX_TAGS[0];
   }
 
+  function getPaymentModeIcon(method) {
+    return PAYMENT_MODE_ICONS[method] || PAYMENT_MODE_ICONS.UPI;
+  }
+
   global.HasatzConstants = {
     EXPENSE_CATEGORIES,
     INCOME_CATEGORIES,
     PAYMENT_METHODS,
+    PAYMENT_MODE_ICONS,
     TX_TAGS,
-    QUICK_PRESETS,
     QUICK_AMOUNTS,
     CURRENCY,
     DEFAULT_BUDGETS,
     getCategoryMeta,
-    getTagMeta
+    getTagMeta,
+    getPaymentModeIcon
   };
 })(window);

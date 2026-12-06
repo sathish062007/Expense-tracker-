@@ -1,84 +1,89 @@
 /* ==========================================================================
-   HASATZ EXPENSE - Premium Fintech Design Tokens (Light & Dark Modes)
+   HASATZ EXPENSE - Corporate Deep Emerald & Mint Theme Tokens
+   Primary: #064E3B | Secondary: #10B981 | Bg: #F5F8F6 | Cards: #FFFFFF
    ========================================================================== */
 
 :root {
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', 'Manrope', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Premium Fintech Accent Palette */
-  --brand-primary: #0f766e;
-  --brand-primary-hover: #115e59;
-  --brand-soft: rgba(15, 118, 110, 0.1);
-  --brand-tint: #f0fdfa;
+  /* Exact Model Theme Palette */
+  --brand-primary: #064e3b;
+  --brand-primary-hover: #043d2e;
+  --brand-secondary: #10b981;
+  --brand-lime: #bef264;
+  --brand-lime-hover: #a3e635;
+  --brand-soft: rgba(16, 185, 129, 0.12);
+  --brand-tint: #ecfdf5;
   --gold-accent: #d97706;
-  --gold-soft: rgba(217, 119, 6, 0.12);
 
-  /* Obsidian Sidebar (Luxury Contrast in Light & Dark) */
-  --sidebar-bg: #0f172a;
-  --sidebar-surface: #1e293b;
-  --sidebar-border: rgba(148, 163, 184, 0.14);
-  --sidebar-text: #f8fafc;
-  --sidebar-muted: #94a3b8;
-  --sidebar-hover: rgba(255, 255, 255, 0.06);
-  --sidebar-active-bg: rgba(20, 184, 166, 0.16);
-  --sidebar-active-text: #5eead4;
+  /* Deep Emerald Sidebar & Floating Capsule Nav */
+  --sidebar-bg: #064e3b;
+  --sidebar-surface: rgba(255, 255, 255, 0.08);
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-text: #ffffff;
+  --sidebar-muted: #a7f3d0;
+  --sidebar-hover: rgba(255, 255, 255, 0.12);
+  --sidebar-active-bg: #bef264;
+  --sidebar-active-text: #064e3b;
 
   /* Semantic Financial Colors */
-  --income-color: #059669;
+  --income-color: #10b981;
   --income-bg: #ecfdf5;
 
   --expense-color: #e11d48;
   --expense-bg: #fff1f2;
 
-  --savings-color: #0284c7;
-  --savings-bg: #f0f9ff;
+  --savings-color: #064e3b;
+  --savings-bg: #e6f4ef;
 
-  --balance-color: #0f172a;
-  --balance-bg: #f1f5f9;
+  --balance-color: #1f2937;
+  --balance-bg: #edf2ef;
 
   --warning-color: #d97706;
   --warning-bg: #fffbeb;
   --danger-color: #dc2626;
   --danger-bg: #fef2f2;
-  --success-color: #059669;
+  --success-color: #10b981;
   --success-bg: #ecfdf5;
 
-  /* Workspace Surfaces (Light Mode) */
-  --bg-app: #f3f4f6;
+  /* Light Mode Surfaces & Dark Charcoal Text */
+  --bg-app: #f5f8f6;
   --bg-surface: #ffffff;
-  --bg-surface-alt: #f8fafc;
+  --bg-surface-alt: #f7faf8;
   --bg-elevated: #ffffff;
-  --bg-header: rgba(255, 255, 255, 0.9);
-  --bg-input: #f8fafc;
-  --bg-hover: #f1f5f9;
-  --bg-modal-overlay: rgba(15, 23, 42, 0.56);
+  --bg-header: rgba(245, 248, 246, 0.92);
+  --bg-input: #f7faf8;
+  --bg-hover: #eef4f0;
+  --bg-modal-overlay: rgba(6, 78, 59, 0.42);
 
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-primary: #1f2937;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
 
-  --border-color: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --border-subtle: #f1f5f9;
+  --border-color: #e2eae5;
+  --border-strong: #cbd8d1;
+  --border-subtle: #eef3f0;
 
-  /* Premium Multi-Layered Shadows */
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px -6px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 14px 28px -10px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 20px 44px -12px rgba(15, 23, 42, 0.22);
+  /* Clean Corporate Shadows */
+  --shadow-xs: 0 1px 2px rgba(6, 78, 59, 0.04);
+  --shadow-sm: 0 2px 8px rgba(6, 78, 59, 0.05);
+  --shadow-md: 0 8px 24px rgba(6, 78, 59, 0.08);
+  --shadow-lg: 0 20px 44px -12px rgba(6, 78, 59, 0.22);
 
   /* Radii */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
   --radius-full: 9999px;
 
   /* Layout */
   --sidebar-width: 262px;
   --topbar-height: 70px;
-  --bottom-nav-height: 66px;
+  --bottom-nav-height: 74px;
 
   /* Functional Transitions */
   --transition-fast: 140ms ease;
@@ -87,55 +92,46 @@
 
 /* Dark Mode Theme */
 [data-theme="dark"] {
-  --brand-primary: #14b8a6;
-  --brand-primary-hover: #0d9488;
-  --brand-soft: rgba(20, 184, 166, 0.14);
-  --brand-tint: #102024;
-  --gold-accent: #fbbf24;
-  --gold-soft: rgba(251, 191, 36, 0.14);
+  --brand-primary: #10b981;
+  --brand-primary-hover: #059669;
+  --brand-soft: rgba(16, 185, 129, 0.16);
+  --brand-tint: #0a2920;
 
-  --sidebar-bg: #080c12;
-  --sidebar-surface: #111827;
-  --sidebar-border: rgba(148, 163, 184, 0.12);
+  --sidebar-bg: #042f24;
+  --sidebar-surface: rgba(255, 255, 255, 0.07);
+  --sidebar-border: rgba(167, 243, 208, 0.12);
 
-  --bg-app: #0b1018;
-  --bg-surface: #121924;
-  --bg-surface-alt: #182130;
-  --bg-elevated: #1b2434;
-  --bg-header: rgba(18, 25, 36, 0.9);
-  --bg-input: #0e141e;
-  --bg-hover: #1e293b;
-  --bg-modal-overlay: rgba(2, 6, 14, 0.76);
+  --bg-app: #091310;
+  --bg-surface: #0f1e19;
+  --bg-surface-alt: #142620;
+  --bg-elevated: #172d26;
+  --bg-header: rgba(9, 19, 16, 0.9);
+  --bg-input: #0c1814;
+  --bg-hover: #193028;
+  --bg-modal-overlay: rgba(2, 10, 8, 0.78);
 
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
+  --text-primary: #f3f7f5;
+  --text-secondary: #cbd9d3;
+  --text-muted: #8fa69c;
 
-  --border-color: #232d3f;
-  --border-strong: #334155;
-  --border-subtle: #1a2230;
+  --border-color: #1f3830;
+  --border-strong: #2c4c42;
+  --border-subtle: #162923;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.36);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.44);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.36);
+  --shadow-md: 0 10px 26px rgba(0, 0, 0, 0.44);
   --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.62);
 
   --income-color: #34d399;
-  --income-bg: rgba(16, 185, 129, 0.14);
+  --income-bg: rgba(16, 185, 129, 0.16);
 
   --expense-color: #fb7185;
-  --expense-bg: rgba(244, 63, 94, 0.14);
+  --expense-bg: rgba(244, 63, 94, 0.16);
 
-  --savings-color: #38bdf8;
-  --savings-bg: rgba(56, 189, 248, 0.14);
+  --savings-color: #6ee7b7;
+  --savings-bg: rgba(16, 185, 129, 0.16);
 
-  --balance-color: #f1f5f9;
+  --balance-color: #f3f7f5;
   --balance-bg: rgba(148, 163, 184, 0.14);
-
-  --warning-color: #fbbf24;
-  --warning-bg: rgba(245, 158, 11, 0.16);
-  --danger-color: #f87171;
-  --danger-bg: rgba(239, 68, 68, 0.16);
-  --success-color: #34d399;
-  --success-bg: rgba(16, 185, 129, 0.16);
 }

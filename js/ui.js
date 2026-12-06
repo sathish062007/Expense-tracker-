@@ -65,38 +65,70 @@
     const container = document.getElementById('toastContainer');
     if (!container) return;
     const toast = document.createElement('div');
-    toast.className = `toast ${type || 'info'}`;
-    toast.textContent = message;
+    const kind = type || 'info';
+    const iconSvg =
+      kind === 'success'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+        : kind === 'error'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+        : kind === 'warning'
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>';
+
+    toast.className = `toast ${kind}`;
+    toast.innerHTML = `<span class="toast-badge">${iconSvg}</span><span class="toast-msg">${escapeHtml(message)}</span>`;
     container.appendChild(toast);
 
     setTimeout(() => {
       toast.style.opacity = '0';
-      toast.style.transition = 'opacity 0.18s ease';
+      toast.style.transform = 'translateY(8px)';
+      toast.style.transition = 'opacity 0.18s ease, transform 0.18s ease';
       setTimeout(() => toast.remove(), 200);
     }, 2800);
+  }
+
+  function renderAvatarInto(el, avatarUrl, initial, altText) {
+    if (!el) return;
+    if (avatarUrl) {
+      el.innerHTML = `<img class="avatar-img" src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(altText || 'Profile photo')}" />`;
+      el.classList.add('has-photo');
+    } else {
+      el.textContent = initial;
+      el.classList.remove('has-photo');
+    }
   }
 
   function renderUserProfile(user) {
     if (!user) return;
     const initial = (user.name || user.email || 'U').trim().charAt(0).toUpperCase();
-    const avatarEl = document.getElementById('sidebarUserAvatar');
-    const nameEl = document.getElementById('sidebarUserName');
-    const emailEl = document.getElementById('sidebarUserEmail');
+    const homeAvatarEl = document.getElementById('homeProfileAvatar');
+    const settingsAvatarEl = document.getElementById('settingsAvatarPreview');
+    const editAvatarBtn = document.getElementById('editAvatarBtn');
+    const removeAvatarBtn = document.getElementById('removeAvatarBtn');
     const overviewBadge = document.getElementById('overviewUserEmail');
     const overviewTitle = document.getElementById('overviewGreeting');
     const settingsAccountInfo = document.getElementById('settingsAccountEmail');
 
-    if (avatarEl) avatarEl.textContent = initial;
-    if (nameEl) nameEl.textContent = user.name;
-    if (emailEl) emailEl.textContent = user.email;
+    renderAvatarInto(homeAvatarEl, user.avatar, initial, user.name);
+    renderAvatarInto(settingsAvatarEl, user.avatar, initial, user.name);
+
+    if (editAvatarBtn) {
+      editAvatarBtn.classList.toggle('is-hidden', !user.avatar);
+    }
+    if (removeAvatarBtn) {
+      removeAvatarBtn.classList.toggle('is-hidden', !user.avatar);
+    }
+
     if (overviewBadge) overviewBadge.textContent = user.email;
-    if (overviewTitle) overviewTitle.textContent = `Welcome back, ${user.name}`;
+    if (overviewTitle) overviewTitle.textContent = `Hello ${user.name}!`;
     if (settingsAccountInfo) settingsAccountInfo.textContent = `Signed in as ${user.name} (${user.email})`;
   }
 
   function renderTransactionItemHTML(tx) {
     const meta = global.HasatzConstants.getCategoryMeta(tx.type, tx.category);
     const tagMeta = global.HasatzConstants.getTagMeta(tx.tag || (tx.type === 'income' ? 'Savings' : 'Essential'));
+    const modeName = tx.method || 'UPI';
+    const modeIcon = global.HasatzConstants.getPaymentModeIcon(modeName);
     const isIncome = tx.type === 'income';
     const sign = isIncome ? '+' : '-';
 
@@ -113,7 +145,7 @@
             </div>
             <div class="tx-meta">
               <span class="tx-cat-pill" style="background:${meta.bg}; color:${meta.color};">${escapeHtml(meta.label)}</span>
-              <span class="tx-mode-pill">${escapeHtml(tx.method || 'UPI')}</span>
+              <span class="tx-mode-pill"><span class="inline-mode-icon">${modeIcon}</span>${escapeHtml(modeName)}</span>
               <span>${escapeHtml(formatDateDisplay(tx.date))}</span>
               ${tx.notes ? `<span>&bull; ${escapeHtml(tx.notes)}</span>` : ''}
             </div>
@@ -125,13 +157,13 @@
           </div>
           <div class="tx-actions">
             <button type="button" class="tx-action-btn repeat" data-action="duplicate" data-id="${escapeHtml(tx.id)}" title="Repeat / Clone entry" aria-label="Repeat entry">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="currentColor" fill-opacity="0.14"/><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M5 16H4.5A2.5 2.5 0 0 1 2 13.5v-9A2.5 2.5 0 0 1 4.5 2h9A2.5 2.5 0 0 1 16 4.5V5"/></svg>
             </button>
             <button type="button" class="tx-action-btn edit" data-action="edit" data-id="${escapeHtml(tx.id)}" title="Edit entry" aria-label="Edit entry">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" stroke-opacity="0.45"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" fill="currentColor" fill-opacity="0.14"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
             <button type="button" class="tx-action-btn delete" data-action="delete" data-id="${escapeHtml(tx.id)}" title="Delete entry" aria-label="Delete entry">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-.9 12.1a2 2 0 0 1-2 1.9H7.9a2 2 0 0 1-2-1.9L5 7Z" fill="currentColor" fill-opacity="0.14"/><path d="M3.5 7h17"/><path d="M5 7l.9 12.1a2 2 0 0 0 2 1.9h8.2a2 2 0 0 0 2-1.9L19 7"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></svg>
             </button>
           </div>
         </div>
@@ -147,24 +179,41 @@
 
     document.getElementById('kpiIncomeValue').textContent = formatMoney(totalIncome);
     document.getElementById('kpiIncomeSub').textContent =
-      incomeCount > 0 ? `${incomeCount} income ${incomeCount === 1 ? 'record' : 'records'}` : 'No income added';
+      incomeCount > 0 ? `${incomeCount} ${incomeCount === 1 ? 'entry' : 'entries'}` : '0 entries';
 
     document.getElementById('kpiExpenseValue').textContent = formatMoney(totalExpense);
     document.getElementById('kpiExpenseSub').textContent =
-      expenseCount > 0 ? `${expenseCount} expense ${expenseCount === 1 ? 'record' : 'records'}` : 'No expenses added';
+      expenseCount > 0 ? `${expenseCount} ${expenseCount === 1 ? 'entry' : 'entries'}` : '0 entries';
 
     const budgetBadgeEl = document.getElementById('kpiExpenseBadge');
-    budgetBadgeEl.textContent = budgets.monthlyBudget > 0 ? `${budgetPct}% of budget` : 'No budget';
+    budgetBadgeEl.textContent = budgets.monthlyBudget > 0 ? `${budgetPct}%` : '0%';
     budgetBadgeEl.className = `kpi-pill ${budgetPct >= 100 ? 'negative' : budgetPct >= 75 ? 'neutral' : 'positive'}`;
 
     document.getElementById('kpiSavingsValue').textContent = formatMoney(savings);
-    document.getElementById('kpiSavingsRate').textContent = `${savingsRate.toFixed(1)}% saved`;
+    document.getElementById('kpiSavingsRate').textContent = `${savingsRate.toFixed(0)}%`;
     document.getElementById('kpiSavingsGoalText').textContent =
-      budgets.savingsGoal > 0 ? `${goalPct}% of ${formatMoney(budgets.savingsGoal)} goal` : 'No goal set';
+      budgets.savingsGoal > 0 ? `${goalPct}% of ${formatMoney(budgets.savingsGoal)}` : 'No goal set';
 
     const balanceEl = document.getElementById('kpiBalanceValue');
     balanceEl.textContent = formatMoney(netBalance);
     balanceEl.classList.toggle('negative', netBalance < 0);
+
+    // Wallet Hero Card (Model-Exact Emerald Card on Home)
+    const heroBalanceEl = document.getElementById('walletHeroBalance');
+    const heroBadgeEl = document.getElementById('walletHeroBadge');
+    const heroUpdatedEl = document.getElementById('walletHeroUpdated');
+    if (heroBalanceEl) {
+      heroBalanceEl.textContent = formatMoney(netBalance);
+    }
+    if (heroBadgeEl) {
+      heroBadgeEl.textContent = totalIncome > 0 ? `+${savingsRate.toFixed(0)}% saved` : 'INR ₹';
+    }
+    if (heroUpdatedEl) {
+      heroUpdatedEl.textContent =
+        budgets.monthlyBudget > 0
+          ? `Budget left: ${formatMoney(Math.max(0, budgetRemaining))}`
+          : 'Tap Set Budget to add monthly limit';
+    }
 
     const balancePill = document.getElementById('kpiBalancePill');
     if (totalIncome === 0 && totalExpense === 0) {
@@ -181,37 +230,9 @@
     document.getElementById('kpiBudgetLeftText').textContent =
       budgets.monthlyBudget > 0
         ? (budgetRemaining >= 0
-            ? `${formatMoney(budgetRemaining)} budget left`
-            : `${formatMoney(Math.abs(budgetRemaining))} over budget`)
-        : 'Set a monthly budget';
-
-    const healthBadge = document.getElementById('sidebarHealthBadge');
-    const healthBar = document.getElementById('sidebarHealthBar');
-    const healthCaption = document.getElementById('sidebarHealthCaption');
-    if (healthBadge && healthBar && healthCaption) {
-      const clampedPct = Math.min(100, Math.max(0, budgetPct));
-      healthBar.style.width = `${clampedPct}%`;
-      if (budgets.monthlyBudget <= 0) {
-        healthBadge.textContent = 'No limit';
-        healthBadge.className = 'health-badge';
-        healthCaption.textContent = 'Set a monthly budget to track spending';
-      } else if (budgetPct >= 100) {
-        healthBadge.textContent = `${budgetPct}%`;
-        healthBadge.className = 'health-badge danger';
-        healthBar.style.background = '#f87171';
-        healthCaption.textContent = `Over budget by ${formatMoney(Math.abs(budgetRemaining))}`;
-      } else if (budgetPct >= 75) {
-        healthBadge.textContent = `${budgetPct}%`;
-        healthBadge.className = 'health-badge warn';
-        healthBar.style.background = '#fbbf24';
-        healthCaption.textContent = `${formatMoney(budgetRemaining)} remaining this month`;
-      } else {
-        healthBadge.textContent = `${budgetPct}%`;
-        healthBadge.className = 'health-badge';
-        healthBar.style.background = '#14b8a6';
-        healthCaption.textContent = `${formatMoney(budgetRemaining)} left in monthly budget`;
-      }
-    }
+            ? `${formatMoney(budgetRemaining)} left`
+            : `${formatMoney(Math.abs(budgetRemaining))} over`)
+        : 'No budget set';
   }
 
   function renderDonutLegend(items, totalExpense) {
@@ -249,7 +270,10 @@
 
     if (overallText && overallLimit && overallBar) {
       overallText.textContent = formatMoney(totalExpense);
-      overallLimit.textContent = `of ${formatMoney(budgets.monthlyBudget)} budget`;
+      overallLimit.textContent =
+        budgets.monthlyBudget > 0
+          ? `of ${formatMoney(budgets.monthlyBudget)} budget`
+          : 'No monthly budget set yet';
       const pct = budgets.monthlyBudget > 0 ? (totalExpense / budgets.monthlyBudget) * 100 : 0;
       overallBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
       overallBar.className = `progress-fill ${pct >= 100 ? 'danger' : pct >= 75 ? 'warning' : ''}`;
@@ -305,6 +329,57 @@
       .join('');
   }
 
+  function renderStatementRowHTML(tx) {
+    const meta = global.HasatzConstants.getCategoryMeta(tx.type, tx.category);
+    const tagMeta = global.HasatzConstants.getTagMeta(tx.tag || (tx.type === 'income' ? 'Savings' : 'Essential'));
+    const modeName = tx.method || 'UPI';
+    const modeIcon = global.HasatzConstants.getPaymentModeIcon(modeName);
+    const isIncome = tx.type === 'income';
+    const sign = isIncome ? '+' : '-';
+
+    return `
+      <div class="statement-row" data-id="${escapeHtml(tx.id)}">
+        <div class="stmt-col-title">
+          <div class="tx-cat-icon" style="background:${meta.bg}; color:${meta.color};">
+            ${meta.icon}
+          </div>
+          <div class="stmt-title-wrap">
+            <div class="stmt-title">${escapeHtml(tx.title)}</div>
+            <div class="stmt-sub">
+              <span>${escapeHtml(formatDateDisplay(tx.date))}</span>
+              ${tx.notes ? `<span>&bull; ${escapeHtml(tx.notes)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="stmt-col-cat">
+          <span class="tx-cat-pill" style="background:${meta.bg}; color:${meta.color};">${escapeHtml(meta.label)}</span>
+          <span class="tx-tag-badge" style="background:${tagMeta.bg}; color:${tagMeta.color};">${escapeHtml(tagMeta.label)}</span>
+        </div>
+
+        <div class="stmt-col-mode">
+          <span class="stmt-mode-chip"><span class="inline-mode-icon">${modeIcon}</span>${escapeHtml(modeName)}</span>
+        </div>
+
+        <div class="stmt-col-amount ${isIncome ? 'income' : 'expense'}">
+          ${sign}${escapeHtml(formatMoney(tx.amount))}
+        </div>
+
+        <div class="stmt-col-actions">
+          <button type="button" class="tx-action-btn repeat" data-action="duplicate" data-id="${escapeHtml(tx.id)}" title="Repeat / Clone entry" aria-label="Repeat entry">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="currentColor" fill-opacity="0.14"/><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M5 16H4.5A2.5 2.5 0 0 1 2 13.5v-9A2.5 2.5 0 0 1 4.5 2h9A2.5 2.5 0 0 1 16 4.5V5"/></svg>
+          </button>
+          <button type="button" class="tx-action-btn edit" data-action="edit" data-id="${escapeHtml(tx.id)}" title="Edit entry" aria-label="Edit entry">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" stroke-opacity="0.45"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" fill="currentColor" fill-opacity="0.14"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button type="button" class="tx-action-btn delete" data-action="delete" data-id="${escapeHtml(tx.id)}" title="Delete entry" aria-label="Delete entry">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14l-.9 12.1a2 2 0 0 1-2 1.9H7.9a2 2 0 0 1-2-1.9L5 7Z" fill="currentColor" fill-opacity="0.14"/><path d="M3.5 7h17"/><path d="M5 7l.9 12.1a2 2 0 0 0 2 1.9h8.2a2 2 0 0 0 2-1.9L19 7"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></svg>
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderHistoryList(filteredTransactions, sortMode) {
     const container = document.getElementById('historyTxList');
     const countEl = document.getElementById('historyCountLabel');
@@ -312,6 +387,7 @@
     const expEl = document.getElementById('historyExpenseTotal');
     const netEl = document.getElementById('historyNetTotal');
     const splitEl = document.getElementById('historyEssentialSplit');
+    const splitBar = document.getElementById('historyEssentialBar');
 
     const totalInc = filteredTransactions
       .filter((t) => t.type === 'income')
@@ -332,7 +408,10 @@
     if (expEl) expEl.textContent = `-${formatMoney(totalExp)}`;
     if (netEl) netEl.textContent = formatMoney(totalInc - totalExp);
     if (splitEl) {
-      splitEl.textContent = totalExp > 0 ? `${essentialPct}% Essential / ${100 - essentialPct}% Lifestyle` : 'No expenses yet';
+      splitEl.textContent = totalExp > 0 ? `${essentialPct}% Essential` : 'No expenses yet';
+    }
+    if (splitBar) {
+      splitBar.style.width = `${essentialPct}%`;
     }
 
     if (!container) return;
@@ -342,16 +421,15 @@
           <div class="empty-state-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </div>
-          <h4>No matching entries found</h4>
-          <p>Add new ₹ transactions or switch the quick filter pills above.</p>
+          <h4>No matching statement entries</h4>
+          <p>Add new ₹ transactions or switch the statement tabs above.</p>
         </div>
       `;
       return;
     }
 
-    // Group by date when sorted by date; otherwise render flat sorted list
     if (sortMode === 'amount-desc' || sortMode === 'amount-asc') {
-      container.innerHTML = filteredTransactions.map((tx) => renderTransactionItemHTML(tx)).join('');
+      container.innerHTML = `<div class="statement-group">${filteredTransactions.map((tx) => renderStatementRowHTML(tx)).join('')}</div>`;
       return;
     }
 
@@ -374,16 +452,53 @@
         const netSign = g.net >= 0 ? '+' : '-';
         const netColor = g.net >= 0 ? 'var(--income-color)' : 'var(--expense-color)';
         return `
-          <div class="tx-date-group">
-            <div class="tx-date-header">
+          <div class="statement-group">
+            <div class="statement-group-header">
               <span>${escapeHtml(formatGroupDateHeader(g.date))}</span>
-              <span class="tx-date-net" style="color:${netColor};">${netSign}${escapeHtml(formatMoney(Math.abs(g.net)))}</span>
+              <span class="statement-group-net" style="color:${netColor};">Day Net: ${netSign}${escapeHtml(formatMoney(Math.abs(g.net)))}</span>
             </div>
-            ${g.items.map((tx) => renderTransactionItemHTML(tx)).join('')}
+            ${g.items.map((tx) => renderStatementRowHTML(tx)).join('')}
           </div>
         `;
       })
       .join('');
+  }
+
+  function renderAnalyticsModelSection(metrics, analyticsMode) {
+    const balanceEl = document.getElementById('analyticsBalanceHero');
+    const emeraldLabelEl = document.getElementById('analyticsEmeraldLabel');
+    const emeraldAmountEl = document.getElementById('analyticsEmeraldAmount');
+    const stripEl = document.getElementById('analyticsCategoryStrip');
+
+    if (balanceEl) {
+      balanceEl.textContent = formatMoney(metrics.netBalance);
+    }
+    if (emeraldLabelEl) {
+      emeraldLabelEl.textContent = analyticsMode === 'income' ? 'Total Income' : 'Total Expenses';
+    }
+    if (emeraldAmountEl) {
+      emeraldAmountEl.textContent = formatMoney(
+        analyticsMode === 'income' ? metrics.totalIncome : metrics.totalExpense
+      );
+    }
+
+    if (stripEl) {
+      const list = global.HasatzConstants.EXPENSE_CATEGORIES;
+      stripEl.innerHTML = list
+        .map((cat) => {
+          const spent = metrics.categorySpendMap[cat.id] || 0;
+          return `
+            <div class="payment-mini-card" data-category="${escapeHtml(cat.id)}">
+              <div class="payment-mini-icon" style="background:${cat.bg}; color:${cat.color};">
+                ${cat.icon}
+              </div>
+              <div class="payment-mini-name">${escapeHtml(cat.label)}</div>
+              <div class="payment-mini-amt">${escapeHtml(formatMoney(spent))}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
   }
 
   function renderAnalyticsInsights(monthTransactions, activeMonth) {
@@ -428,8 +543,8 @@
   function renderBudgetsView(categorySpendMap, budgets) {
     const monthlyInput = document.getElementById('inputMonthlyBudget');
     const goalInput = document.getElementById('inputSavingsGoal');
-    if (monthlyInput) monthlyInput.value = budgets.monthlyBudget;
-    if (goalInput) goalInput.value = budgets.savingsGoal;
+    if (monthlyInput) monthlyInput.value = budgets.monthlyBudget > 0 ? budgets.monthlyBudget : '';
+    if (goalInput) goalInput.value = budgets.savingsGoal > 0 ? budgets.savingsGoal : '';
 
     const totalCategoryBudgets = Object.values(budgets.categories).reduce((s, v) => s + Number(v || 0), 0);
     const allocHint = document.getElementById('budgetAllocatedHint');
@@ -501,6 +616,7 @@
     renderDashboardBudgetWidget,
     renderRecentTransactions,
     renderHistoryList,
+    renderAnalyticsModelSection,
     renderAnalyticsInsights,
     renderBudgetsView
   };

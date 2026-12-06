@@ -72,7 +72,12 @@
     const users = loadUsersMap();
     const user = users[normalizeEmail(session.email)];
     if (!user) return null;
-    return { name: user.name, email: user.email };
+    return {
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar || '',
+      originalAvatar: user.originalAvatar || user.avatar || ''
+    };
   }
 
   function registerUser({ name, email, passcode }) {
@@ -141,7 +146,32 @@
     }
 
     localStorage.setItem(KEYS.SESSION, JSON.stringify({ email: cleanEmail }));
-    return { ok: true, user: { name: user.name, email: user.email } };
+    return {
+      ok: true,
+      user: {
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar || '',
+        originalAvatar: user.originalAvatar || user.avatar || ''
+      }
+    };
+  }
+
+  function updateUserAvatar(email, dataUrl, originalDataUrl) {
+    const cleanEmail = normalizeEmail(email);
+    const users = loadUsersMap();
+    if (!users[cleanEmail]) return null;
+    users[cleanEmail].avatar = dataUrl || '';
+    if (originalDataUrl !== undefined) {
+      users[cleanEmail].originalAvatar = originalDataUrl || '';
+    }
+    saveUsersMap(users);
+    return {
+      name: users[cleanEmail].name,
+      email: users[cleanEmail].email,
+      avatar: users[cleanEmail].avatar,
+      originalAvatar: users[cleanEmail].originalAvatar || users[cleanEmail].avatar || ''
+    };
   }
 
   function logoutUser() {
@@ -157,11 +187,15 @@
     const parsed = safeParse(raw, {});
     const budgets = parsed.budgets || {};
 
+    const monthlyBudget = Number(budgets.monthlyBudget) > 0 ? Number(budgets.monthlyBudget) : 0;
+    const savingsGoal = Number(budgets.savingsGoal) > 0 ? Number(budgets.savingsGoal) : 0;
+
     return {
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
       budgets: {
-        monthlyBudget: Number(budgets.monthlyBudget) >= 0 ? Number(budgets.monthlyBudget) : defaults.monthlyBudget,
-        savingsGoal: Number(budgets.savingsGoal) >= 0 ? Number(budgets.savingsGoal) : defaults.savingsGoal,
+        budgetConfigured: Boolean(budgets.budgetConfigured) || monthlyBudget > 0,
+        monthlyBudget,
+        savingsGoal,
         categories: {
           ...defaults.categories,
           ...(budgets.categories || {})
@@ -227,6 +261,7 @@
     registerUser,
     loginUser,
     logoutUser,
+    updateUserAvatar,
     loadUserBundle,
     saveUserBundle,
     exportTransactionsToCSV

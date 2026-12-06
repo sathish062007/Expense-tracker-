@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#064e3b" />
   <title>HASATZ EXPENSE — Indian Rupee (₹) Monthly Expense Tracker</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+  <link rel="apple-touch-icon" href="assets/logo.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/variables.css" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/responsive.css" />
@@ -19,15 +21,15 @@
   <section id="authScreen" class="auth-screen" aria-label="Sign in to HASATZ EXPENSE">
     <div class="auth-topbar-util">
       <button type="button" id="authThemeToggleBtn" class="icon-btn" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
-        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-        <svg class="icon-sun" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z" fill="currentColor" fill-opacity="0.18"/><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/><path d="M17.5 4.5v2M16.5 5.5h2"/></svg>
+        <svg class="icon-sun" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" fill-opacity="0.22"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       </button>
     </div>
 
     <div class="auth-card">
       <div class="auth-showcase">
         <div class="auth-brand-row">
-          <div class="brand-logo" aria-hidden="true">₹</div>
+          <div class="brand-logo"><img src="assets/logo.jpg" alt="HASATZ EXPENSE Logo" class="brand-logo-img" /></div>
           <div class="brand-text">
             <span class="brand-name">HASATZ EXPENSE</span>
             <span class="brand-tagline">Personal INR Finance Ledger</span>
@@ -55,7 +57,7 @@
 
             <circle cx="164" cy="38" r="21" fill="#FDE68A" stroke="#F59E0B" stroke-width="2.5"/>
             <circle cx="164" cy="38" r="15" fill="#FEF3C7"/>
-            <text x="164" y="44" text-anchor="middle" fill="#B45309" font-family="Inter, sans-serif" font-size="18" font-weight="800">₹</text>
+            <text x="164" y="44" text-anchor="middle" fill="#B45309" font-family="Space Grotesk, Manrope, sans-serif" font-size="18" font-weight="700">₹</text>
 
             <circle cx="34" cy="122" r="4" fill="#5EEAD4"/>
             <circle cx="188" cy="116" r="3.5" fill="#FDE68A"/>
@@ -136,201 +138,149 @@
   </section>
 
   <!-- ======================================================================
-       MAIN APPLICATION SHELL (Obsidian Sidebar + Premium Workspace)
+       MAIN APPLICATION SHELL (Top Header + Centered Workspace + Floating Icon Menu Bar)
        ====================================================================== -->
   <div id="appShell" class="app-shell is-hidden">
-    <aside class="sidebar" aria-label="Primary Navigation">
-      <div class="brand-header">
-        <div class="brand-logo" aria-hidden="true">₹</div>
-        <div class="brand-text">
-          <span class="brand-name">HASATZ EXPENSE</span>
-          <span class="brand-tagline">INR Private Ledger</span>
-        </div>
-      </div>
-
-      <button type="button" class="sidebar-cta" data-open-tx-modal data-default-type="expense">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        <span>New Entry (₹)</span>
-      </button>
-
-      <nav class="sidebar-nav">
-        <button type="button" class="nav-item active" data-nav="dashboard">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
-          <span>Dashboard</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="transactions">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
-          <span>Transactions</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="analytics">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-          <span>Analytics</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="budgets">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>
-          <span>Budgets</span>
-        </button>
-        <button type="button" class="nav-item" data-nav="settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span>Settings</span>
-        </button>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="sidebar-health-card">
-          <div class="health-header">
-            <span>Monthly Budget</span>
-            <span id="sidebarHealthBadge" class="health-badge">0%</span>
-          </div>
-          <div class="health-bar-track">
-            <div id="sidebarHealthBar" class="health-bar-fill" style="width:0%"></div>
-          </div>
-          <div id="sidebarHealthCaption" class="health-caption">₹0 spent this month</div>
-        </div>
-
-        <div class="sidebar-user-card">
-          <div id="sidebarUserAvatar" class="user-avatar-sm">U</div>
-          <div class="user-meta-sm">
-            <div id="sidebarUserName" class="user-name-sm">User</div>
-            <div id="sidebarUserEmail" class="user-email-sm">user@example.com</div>
-          </div>
-          <button type="button" id="sidebarLogoutBtn" class="logout-icon-btn" title="Sign out" aria-label="Sign out">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          </button>
-        </div>
-      </div>
-    </aside>
-
     <div class="main-wrapper">
       <header class="topbar">
         <div class="topbar-left">
-          <div class="mobile-brand">
-            <div class="brand-logo" aria-hidden="true">₹</div>
-            <span class="brand-name">HASATZ EXPENSE</span>
-          </div>
+          <button type="button" class="topbar-brand" data-nav="dashboard" title="HASATZ EXPENSE Home">
+            <div class="brand-logo"><img src="assets/logo.jpg" alt="HASATZ EXPENSE Logo" class="brand-logo-img" /></div>
+            <div class="brand-text">
+              <span class="brand-name">HASATZ EXPENSE</span>
+              <span class="brand-tagline">INR Corporate Ledger</span>
+            </div>
+          </button>
+          <div class="topbar-divider hide-mobile" aria-hidden="true"></div>
           <div class="page-heading-wrap">
             <h1 id="topbarPageTitle" class="page-title">Financial Overview</h1>
             <p id="topbarPageSubtitle" class="page-subtitle">Your monthly ₹ income, expenses, savings &amp; budget health</p>
           </div>
         </div>
-
-        <div class="topbar-actions">
-          <div class="month-switcher" role="group" aria-label="Select Month">
-            <button type="button" id="prevMonthBtn" class="month-nav-btn" title="Previous month" aria-label="Previous month">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <div class="month-display-btn" title="Pick a month">
-              <span id="activeMonthLabel">Dec 2026</span>
-              <input type="month" id="monthPickerInput" class="month-input-hidden" aria-label="Choose month" />
-            </div>
-            <button type="button" id="nextMonthBtn" class="month-nav-btn" title="Next month" aria-label="Next month">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-          </div>
-
-          <button type="button" id="topbarExportBtn" class="btn btn-secondary hide-mobile" title="Export selected month to CSV">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Export CSV</span>
-          </button>
-
-          <button type="button" id="themeToggleBtn" class="icon-btn" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            <svg class="icon-sun" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-          </button>
-
-          <button type="button" class="icon-btn show-mobile-only" data-nav="settings" title="Account &amp; Settings" aria-label="Account and Settings">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </button>
-
-          <button type="button" class="btn btn-primary hide-mobile" data-open-tx-modal data-default-type="expense">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span>Add Entry</span>
-          </button>
-        </div>
       </header>
 
       <main class="content-container">
         <!-- ================================================================
-             VIEW 1: DASHBOARD
+             VIEW 1: MODEL-EXACT HOME (Wallet Balance Hero + Quick Actions + Manage Expenses)
              ================================================================ -->
         <section id="view-dashboard" class="view-section active" aria-label="Dashboard">
-          <div class="account-overview-bar">
-            <div class="overview-left">
-              <div class="overview-user-badge">
-                <span>HASATZ EXPENSE &bull; INR (₹)</span>
-                <span>&bull;</span>
-                <span id="overviewUserEmail">user@example.com</span>
+          <div class="home-greeting-row">
+            <div class="home-greeting-user">
+              <button type="button" id="homeProfileAvatar" class="home-profile-avatar" data-nav="settings" title="Change profile photo" aria-label="Change profile photo">U</button>
+              <div>
+                <h2 id="overviewGreeting" class="home-greeting-title">Hello!</h2>
+                <p class="home-greeting-sub">Manage your budget and expenses &bull; <strong id="overviewMonthName">December 2026</strong> (<span id="overviewUserEmail">user@example.com</span>)</p>
               </div>
-              <h2 id="overviewGreeting" class="overview-title">Welcome back</h2>
-              <p class="overview-sub">Private monthly ledger &amp; cashflow overview for <strong id="overviewMonthName">December 2026</strong></p>
             </div>
-            <div class="overview-actions">
-              <button type="button" class="btn btn-overview-primary" data-open-tx-modal data-default-type="expense">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <span>Add Expense (₹)</span>
+            <div class="month-switcher" role="group" aria-label="Select Month">
+              <button type="button" id="prevMonthBtn" class="month-nav-btn" title="Previous month" aria-label="Previous month">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 9 12l5.5-5.5"/></svg>
               </button>
-              <button type="button" class="btn btn-overview-ghost" data-open-tx-modal data-default-type="income">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
-                <span>Add Income (₹)</span>
+              <div class="month-display-btn" title="Pick a month">
+                <svg class="month-cal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3" fill="currentColor" fill-opacity="0.14"/><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
+                <span id="activeMonthLabel">Dec 2026</span>
+                <input type="month" id="monthPickerInput" class="month-input-hidden" aria-label="Choose month" />
+              </div>
+              <button type="button" id="nextMonthBtn" class="month-nav-btn" title="Next month" aria-label="Next month">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17.5 15 12 9.5 6.5"/></svg>
               </button>
             </div>
+          </div>
+
+          <!-- Deep Emerald Wallet Balance Hero Card -->
+          <div class="home-hero-single">
+            <article class="wallet-hero-card">
+              <div class="wallet-hero-top">
+                <span class="wallet-hero-label">Wallet Balance</span>
+                <span id="walletHeroBadge" class="wallet-hero-badge">INR ₹</span>
+              </div>
+              <div id="walletHeroBalance" class="wallet-hero-amount">₹0.00</div>
+              <div id="walletHeroUpdated" class="wallet-hero-updated">Tap Set Budget to add monthly limit</div>
+
+              <div class="wallet-action-tiles">
+                <button type="button" class="wallet-tile-btn" data-open-tx-modal data-default-type="expense">
+                  <span class="wallet-tile-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.18"/><path d="M12 8v8M8 12h8"/></svg>
+                  </span>
+                  <span>Add Expense</span>
+                </button>
+                <button type="button" class="wallet-tile-btn" data-open-tx-modal data-default-type="income">
+                  <span class="wallet-tile-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.18"/><path d="m8.5 14.5 7-7M10.5 7.5h5v5"/></svg>
+                  </span>
+                  <span>Add Income</span>
+                </button>
+                <button type="button" id="walletSetBudgetTile" class="wallet-tile-btn">
+                  <span class="wallet-tile-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3" fill="currentColor" fill-opacity="0.18"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
+                  </span>
+                  <span>Set Budget</span>
+                </button>
+                <button type="button" class="wallet-tile-btn" data-nav="analytics">
+                  <span class="wallet-tile-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" fill-opacity="0.18"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg>
+                  </span>
+                  <span>Analytics</span>
+                </button>
+              </div>
+            </article>
           </div>
 
           <div class="kpi-grid">
             <article class="kpi-card income">
               <div class="kpi-top">
-                <span class="kpi-label">Total Income</span>
-                <div class="kpi-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                <div class="kpi-head-left">
+                  <div class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 17 10-10M9 7h8v8"/></svg>
+                  </div>
+                  <span class="kpi-label">Total Income</span>
                 </div>
+                <span class="kpi-pill positive">Inflow</span>
               </div>
               <div id="kpiIncomeValue" class="kpi-value">₹0.00</div>
-              <div class="kpi-meta">
-                <span class="kpi-pill positive">Inflow</span>
-                <span id="kpiIncomeSub" class="kpi-subtext">No income added</span>
-              </div>
+              <div id="kpiIncomeSub" class="kpi-subtext">0 entries</div>
             </article>
 
             <article class="kpi-card expense">
               <div class="kpi-top">
-                <span class="kpi-label">Total Expenses</span>
-                <div class="kpi-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                <div class="kpi-head-left">
+                  <div class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10M17 9v8H9"/></svg>
+                  </div>
+                  <span class="kpi-label">Total Expenses</span>
                 </div>
+                <span id="kpiExpenseBadge" class="kpi-pill positive">0%</span>
               </div>
               <div id="kpiExpenseValue" class="kpi-value">₹0.00</div>
-              <div class="kpi-meta">
-                <span id="kpiExpenseBadge" class="kpi-pill positive">0% of budget</span>
-                <span id="kpiExpenseSub" class="kpi-subtext">No expenses added</span>
-              </div>
+              <div id="kpiExpenseSub" class="kpi-subtext">0 entries</div>
             </article>
 
             <article class="kpi-card savings">
               <div class="kpi-top">
-                <span class="kpi-label">Monthly Savings</span>
-                <div class="kpi-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/></svg>
+                <div class="kpi-head-left">
+                  <div class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6.5v5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5v-5L12 3Z"/></svg>
+                  </div>
+                  <span class="kpi-label">Savings</span>
                 </div>
+                <span id="kpiSavingsRate" class="kpi-pill neutral">0%</span>
               </div>
               <div id="kpiSavingsValue" class="kpi-value">₹0.00</div>
-              <div class="kpi-meta">
-                <span id="kpiSavingsRate" class="kpi-pill neutral">0.0% saved</span>
-                <span id="kpiSavingsGoalText" class="kpi-subtext">Goal tracker</span>
-              </div>
+              <div id="kpiSavingsGoalText" class="kpi-subtext">No goal set</div>
             </article>
 
             <article class="kpi-card balance">
               <div class="kpi-top">
-                <span class="kpi-label">Remaining Balance</span>
-                <div class="kpi-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                <div class="kpi-head-left">
+                  <div class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10.5h18"/></svg>
+                  </div>
+                  <span class="kpi-label">Balance</span>
                 </div>
+                <span id="kpiBalancePill" class="kpi-pill info">Ready</span>
               </div>
               <div id="kpiBalanceValue" class="kpi-value">₹0.00</div>
-              <div class="kpi-meta">
-                <span id="kpiBalancePill" class="kpi-pill info">Ready</span>
-                <span id="kpiBudgetLeftText" class="kpi-subtext">₹0.00 budget left</span>
-              </div>
+              <div id="kpiBudgetLeftText" class="kpi-subtext">Set budget</div>
             </article>
           </div>
 
@@ -377,7 +327,7 @@
               <div class="overall-budget-banner">
                 <div class="budget-summary-row">
                   <span id="dashBudgetSpent" class="budget-spent-big">₹0.00</span>
-                  <span id="dashBudgetLimit" class="budget-limit-muted">of ₹30,000.00 budget</span>
+                  <span id="dashBudgetLimit" class="budget-limit-muted">No monthly budget set yet</span>
                 </div>
                 <div class="progress-track">
                   <div id="dashBudgetBar" class="progress-fill" style="width:0%"></div>
@@ -390,10 +340,10 @@
             <article class="card">
               <div class="card-header">
                 <div class="card-title-group">
-                  <h3 class="card-title">Recent Entries</h3>
-                  <p class="card-subtitle">Latest ₹ transactions with 1-click repeat</p>
+                  <h3 class="card-title">Manage Expenses</h3>
+                  <p class="card-subtitle">Recent ₹ entries with 1-click repeat</p>
                 </div>
-                <button type="button" class="btn btn-secondary btn-sm" data-nav="transactions">Open Ledger</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-nav="transactions">See All</button>
               </div>
               <div id="recentTxList" class="tx-list"></div>
             </article>
@@ -401,21 +351,69 @@
         </section>
 
         <!-- ================================================================
-             VIEW 2: UNIQUE SMART TRANSACTION LEDGER
+             VIEW 2: REDESIGNED BANK-STATEMENT TRANSACTION LEDGER
              ================================================================ -->
         <section id="view-transactions" class="view-section" aria-label="Smart Transaction Ledger">
-          <!-- Unique Quick Filter Pills -->
-          <div id="quickFilterPills" class="quick-filter-pills" role="group" aria-label="Quick Filters">
-            <button type="button" class="quick-pill-btn active" data-quick-pill="all">All Entries</button>
-            <button type="button" class="quick-pill-btn" data-quick-pill="expense">Expenses Only</button>
-            <button type="button" class="quick-pill-btn" data-quick-pill="income">Income Only</button>
-            <button type="button" class="quick-pill-btn" data-quick-pill="upi">UPI Payments</button>
-            <button type="button" class="quick-pill-btn" data-quick-pill="essential">Essential Needs</button>
-            <button type="button" class="quick-pill-btn" data-quick-pill="high">High Value (₹1,000+)</button>
+          <!-- Ledger Top Action Header -->
+          <div class="ledger-hero-header">
+            <div>
+              <span class="ledger-eyebrow">INR STATEMENT &amp; AUDIT LEDGER</span>
+              <h2 class="ledger-heading">Transaction Statement</h2>
+              <p id="historyCountLabel" class="ledger-sub">0 entries matching filters</p>
+            </div>
+            <div class="ledger-hero-actions">
+              <button type="button" id="historyExportBtn" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H7a2.5 2.5 0 0 0-2.5 2.5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V8L14 2.5Z" fill="currentColor" fill-opacity="0.14"/><path d="M14 2.5H7a2.5 2.5 0 0 0-2.5 2.5v14A2.5 2.5 0 0 0 7 21.5h10a2.5 2.5 0 0 0 2.5-2.5V8L14 2.5Z"/><path d="M14 2.5V8h5.5"/><path d="M12 11.5v6M9.5 15 12 17.5 14.5 15"/></svg>
+                <span>Export CSV</span>
+              </button>
+              <button type="button" class="btn btn-primary" data-open-tx-modal data-default-type="expense">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity="0.2"/><path d="M12 8v8M8 12h8"/></svg>
+                <span>New Entry (₹)</span>
+              </button>
+            </div>
           </div>
 
-          <article class="card filters-card">
-            <div class="filters-grid">
+          <!-- 4-Card Statement Summary Strip -->
+          <div class="ledger-stats-grid">
+            <div class="ledger-stat-card inflow">
+              <span class="ledger-stat-label">Filtered Inflow</span>
+              <strong id="historyIncomeTotal" class="ledger-stat-val income">+₹0.00</strong>
+            </div>
+            <div class="ledger-stat-card outflow">
+              <span class="ledger-stat-label">Filtered Outflow</span>
+              <strong id="historyExpenseTotal" class="ledger-stat-val expense">-₹0.00</strong>
+            </div>
+            <div class="ledger-stat-card net">
+              <span class="ledger-stat-label">Net Statement</span>
+              <strong id="historyNetTotal" class="ledger-stat-val">₹0.00</strong>
+            </div>
+            <div class="ledger-stat-card split">
+              <div class="ledger-split-top">
+                <span class="ledger-stat-label">Spend Discipline</span>
+                <span id="historyEssentialSplit" class="ledger-split-badge">No expenses yet</span>
+              </div>
+              <div class="progress-track" style="margin-top:8px;">
+                <div id="historyEssentialBar" class="progress-fill" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Statement Workspace Card -->
+          <article class="ledger-statement-shell">
+            <!-- Segmented Tabs + Search/Filter Toolbar -->
+            <div class="ledger-toolbar-top">
+              <div id="quickFilterPills" class="statement-tabs" role="group" aria-label="Quick Statement Views">
+                <button type="button" class="quick-pill-btn active" data-quick-pill="all">All</button>
+                <button type="button" class="quick-pill-btn" data-quick-pill="expense">Expenses</button>
+                <button type="button" class="quick-pill-btn" data-quick-pill="income">Income</button>
+                <button type="button" class="quick-pill-btn" data-quick-pill="upi">UPI</button>
+                <button type="button" class="quick-pill-btn" data-quick-pill="essential">Essential</button>
+                <button type="button" class="quick-pill-btn" data-quick-pill="high">₹1,000+</button>
+              </div>
+              <button type="button" id="resetFiltersBtn" class="btn btn-secondary btn-sm">Reset All</button>
+            </div>
+
+            <div class="ledger-filter-bar">
               <div class="filter-field">
                 <label class="filter-label" for="filterSearch">Search</label>
                 <div class="search-input-wrap">
@@ -460,52 +458,64 @@
                   <option value="amount-asc">Lowest Amount</option>
                 </select>
               </div>
-
-              <div class="filter-field">
-                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Reset</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="card">
-            <div class="card-header">
-              <div class="card-title-group">
-                <h3 class="card-title">Date-Grouped Ledger (INR ₹)</h3>
-                <p id="historyCountLabel" class="card-subtitle">0 entries matching filters</p>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" id="historyExportBtn" class="btn btn-secondary btn-sm">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  <span>Export Filtered CSV</span>
-                </button>
-                <button type="button" class="btn btn-primary btn-sm" data-open-tx-modal data-default-type="expense">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                  <span>Add Entry</span>
-                </button>
-              </div>
             </div>
 
-            <div class="history-summary-bar">
-              <span>Split: <strong id="historyEssentialSplit">No expenses yet</strong></span>
-              <div class="history-summary-stats">
-                <span>Income: <strong id="historyIncomeTotal" class="summary-chip income">+₹0.00</strong></span>
-                <span>Expenses: <strong id="historyExpenseTotal" class="summary-chip expense">-₹0.00</strong></span>
-                <span>Net: <strong id="historyNetTotal" class="summary-chip">₹0.00</strong></span>
-              </div>
+            <!-- Desktop Table Column Headings -->
+            <div class="statement-col-head">
+              <span>Transaction &amp; Notes</span>
+              <span>Category &amp; Nature</span>
+              <span>Mode</span>
+              <span style="text-align:right;">Amount (INR)</span>
+              <span style="text-align:right;">Actions</span>
             </div>
 
-            <div id="historyTxList" class="tx-list"></div>
+            <div id="historyTxList" class="statement-body"></div>
           </article>
         </section>
 
         <!-- ================================================================
-             VIEW 3: ANALYTICS
+             VIEW 3: MODEL-EXACT ANALYTICS (Toggle + Deep Emerald Bar Card + Strip)
              ================================================================ -->
         <section id="view-analytics" class="view-section" aria-label="Expense Analytics">
+          <!-- Model Header: Income | Expense Pill Toggle + Total Balance -->
+          <div class="analytics-hero-header">
+            <div class="analytics-pill-toggle" role="tablist" aria-label="Analytics Cashflow Mode">
+              <button type="button" class="analytics-toggle-btn" data-analytics-mode="income">Income</button>
+              <button type="button" class="analytics-toggle-btn active" data-analytics-mode="expense">Expense</button>
+            </div>
+            <div class="analytics-balance-center">
+              <span class="analytics-balance-label">Total Balance</span>
+              <div id="analyticsBalanceHero" class="analytics-balance-amount">₹0.00</div>
+            </div>
+          </div>
+
+          <!-- Deep Emerald Analytics Bar Chart Card (Exact Model Card) -->
+          <article class="emerald-chart-card">
+            <div class="emerald-card-top">
+              <div>
+                <div id="analyticsEmeraldLabel" class="emerald-card-label">Total Expenses</div>
+                <div id="analyticsEmeraldAmount" class="emerald-card-amount">₹0.00</div>
+              </div>
+              <button type="button" class="emerald-arrow-btn" data-nav="transactions" title="Inspect in Statement Ledger" aria-label="Open Statement Ledger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+              </button>
+            </div>
+            <div class="chart-box" style="height:245px;">
+              <canvas id="analyticsEmeraldChart"></canvas>
+            </div>
+          </article>
+
+          <!-- Category Payments Horizontal Strip (Matches "Upcoming Payments" in Model) -->
+          <div class="analytics-strip-header">
+            <h3 class="card-title">Category Spend Overview</h3>
+            <button type="button" class="btn btn-secondary btn-sm" data-nav="transactions">See All</button>
+          </div>
+          <div id="analyticsCategoryStrip" class="upcoming-payments-grid"></div>
+
           <div class="insights-grid">
             <article class="insight-card">
               <div class="insight-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" fill="currentColor" fill-opacity="0.14"/><path d="M8 16.5v-4M12 16.5V8M16 16.5v-6"/></svg>
               </div>
               <div>
                 <div class="insight-label">Top Expense Category</div>
@@ -516,7 +526,7 @@
 
             <article class="insight-card">
               <div class="insight-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3" fill="currentColor" fill-opacity="0.14"/><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
               </div>
               <div>
                 <div class="insight-label">Average Daily Spend</div>
@@ -527,7 +537,7 @@
 
             <article class="insight-card">
               <div class="insight-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" fill="currentColor" fill-opacity="0.18"/><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
               </div>
               <div>
                 <div class="insight-label">Largest Single Expense</div>
@@ -604,18 +614,18 @@
 
                 <div class="form-group" style="margin-bottom:14px;">
                   <label class="form-label" for="inputMonthlyBudget">Monthly Expense Budget Limit (₹)</label>
-                  <input type="number" min="0" step="100" id="inputMonthlyBudget" class="input-control" required />
+                  <input type="number" min="0" step="100" id="inputMonthlyBudget" class="input-control" placeholder="e.g., 25000" required />
                 </div>
 
                 <div class="form-group" style="margin-bottom:14px;">
                   <label class="form-label" for="inputSavingsGoal">Monthly Savings Goal (₹)</label>
-                  <input type="number" min="0" step="100" id="inputSavingsGoal" class="input-control" required />
+                  <input type="number" min="0" step="100" id="inputSavingsGoal" class="input-control" placeholder="e.g., 8000" required />
                 </div>
 
                 <p id="budgetAllocatedHint" class="kpi-subtext" style="margin-bottom:18px;">Sum of category limits: ₹0.00</p>
 
                 <button type="submit" class="btn btn-primary" style="width:100%;">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l4 4v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" fill="currentColor" fill-opacity="0.16"/><path d="M5 4h11l4 4v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 21v-7h10v7M7 4v4h8"/></svg>
                   <span>Save Budget Plan</span>
                 </button>
               </article>
@@ -644,6 +654,22 @@
                 <div class="card-title-group">
                   <h3 class="card-title">Account &amp; Preferences</h3>
                   <p class="card-subtitle">Indian Rupee (₹ INR) ledger settings</p>
+                </div>
+              </div>
+
+              <div class="setting-row settings-avatar-row">
+                <div class="settings-avatar-wrap">
+                  <button type="button" id="settingsAvatarPreview" class="settings-avatar-preview" title="Click to upload profile photo" aria-label="Upload profile photo">U</button>
+                  <div class="setting-info">
+                    <h4>Profile Photo</h4>
+                    <p>Upload a photo in a round frame (PNG, JPG, WEBP)</p>
+                  </div>
+                </div>
+                <div class="settings-avatar-actions">
+                  <input type="file" id="avatarUploadInput" accept="image/*" class="is-hidden" />
+                  <button type="button" id="uploadAvatarBtn" class="btn btn-primary btn-sm">Upload Photo</button>
+                  <button type="button" id="editAvatarBtn" class="btn btn-secondary btn-sm is-hidden">Edit &amp; Crop</button>
+                  <button type="button" id="removeAvatarBtn" class="btn btn-ghost-danger btn-sm is-hidden">Remove</button>
                 </div>
               </div>
 
@@ -704,113 +730,248 @@
       </main>
     </div>
 
-    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
-      <button type="button" class="bottom-nav-item active" data-nav="dashboard">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+    <!-- Exact Model Floating Deep Emerald Capsule Icon Menu Bar -->
+    <nav class="floating-icon-bar" aria-label="Primary Navigation">
+      <button type="button" class="capsule-nav-item active" data-nav="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7V19a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-8.5Z" fill="currentColor" fill-opacity="0.16"/><path d="M3.5 10.5 12 3.5l8.5 7V19a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-8.5Z"/><path d="M9.5 21v-6h5v6"/></svg>
         <span>Home</span>
       </button>
-      <button type="button" class="bottom-nav-item" data-nav="transactions">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+      <button type="button" class="capsule-nav-item" data-nav="transactions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="3.5"/><path d="M3.5 9.5h17"/><path d="M15 14h2.5"/></svg>
         <span>Ledger</span>
       </button>
-      <button type="button" class="bottom-nav-add" data-open-tx-modal data-default-type="expense" aria-label="Add Entry">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      </button>
-      <button type="button" class="bottom-nav-item" data-nav="analytics">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <button type="button" class="capsule-nav-item" data-nav="analytics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8 15.5v-3.5M12 15.5V8.5M16 15.5v-5.5"/></svg>
         <span>Analytics</span>
       </button>
-      <button type="button" class="bottom-nav-item" data-nav="budgets">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M16 11h.01"/></svg>
+      <button type="button" class="capsule-nav-item" data-nav="budgets">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12h8.5"/></svg>
         <span>Budgets</span>
       </button>
     </nav>
   </div>
 
   <!-- ======================================================================
-       Modal: Add / Edit Transaction (Smart Presets + Pills + Quick ₹)
+       Modal: Elite Add / Edit Transaction (Visual Categories + ₹ Input)
        ====================================================================== -->
   <div id="txModalBackdrop" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h3 id="txModalTitle" class="modal-title">Add Transaction (₹)</h3>
+    <div class="modal-dialog modal-dialog-elite">
+      <div class="modal-elite-header">
+        <div class="modal-elite-title-wrap">
+          <div class="modal-elite-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3" fill="currentColor" fill-opacity="0.18"/><path d="M3 10h18M15 14h2.5"/></svg>
+          </div>
+          <div>
+            <h3 id="txModalTitle" class="modal-title">Add Transaction (₹)</h3>
+            <p class="modal-elite-sub">Record your Indian Rupee entry with smart tags</p>
+          </div>
+        </div>
         <button type="button" id="closeTxModalBtn" class="modal-close" aria-label="Close modal">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
-      <div id="txPresetSection">
-        <div class="modal-section-label">1-Tap Smart Presets</div>
-        <div id="txPresetChips" class="preset-chips-row"></div>
-      </div>
-
-      <div class="type-toggle" role="tablist" aria-label="Transaction Type">
-        <button type="button" class="type-toggle-btn active" data-type="expense">Expense</button>
-        <button type="button" class="type-toggle-btn" data-type="income">Income</button>
-      </div>
-
-      <form id="txForm" novalidate>
-        <div class="form-grid">
-          <div class="form-group full">
-            <label class="form-label" for="txTitleInput">Title / Description</label>
-            <input type="text" id="txTitleInput" class="input-control" placeholder="e.g., Swiggy Lunch, Metro Pass, Salary..." maxlength="80" required />
-          </div>
-
-          <div class="form-group full">
-            <label class="form-label" for="txAmountInput">Amount (₹ INR)</label>
-            <input type="number" id="txAmountInput" class="input-control" placeholder="0.00" min="0.01" step="0.01" required />
-            <div id="txQuickAmounts" class="quick-amount-row"></div>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="txCategoryInput">Category</label>
-            <select id="txCategoryInput" class="select-control" required></select>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="txDateInput">Date</label>
-            <input type="date" id="txDateInput" class="input-control" required />
-          </div>
-
-          <div class="form-group full">
-            <span class="form-label">Payment Mode</span>
-            <div id="txMethodPills" class="pill-selector-grid"></div>
-          </div>
-
-          <div class="form-group full">
-            <span class="form-label">Spend Nature / Tag</span>
-            <div id="txTagPills" class="pill-selector-grid"></div>
-          </div>
-
-          <div class="form-group full">
-            <label class="form-label" for="txNotesInput">Notes (Optional)</label>
-            <textarea id="txNotesInput" class="textarea-control" placeholder="Add merchant, UPI ref or split details..." maxlength="200"></textarea>
-          </div>
+      <div class="modal-elite-body">
+        <div class="type-toggle" role="tablist" aria-label="Transaction Type">
+          <button type="button" class="type-toggle-btn active" data-type="expense">Expense</button>
+          <button type="button" class="type-toggle-btn" data-type="income">Income</button>
         </div>
 
-        <div id="txFormError" class="form-error" role="alert"></div>
+        <form id="txForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="txAmountInput">Amount (INR ₹)</label>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">₹</span>
+                <input type="number" id="txAmountInput" class="input-control currency-input-lg" placeholder="0.00" min="0.01" step="0.01" required />
+              </div>
+              <div id="txQuickAmounts" class="quick-amount-row"></div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="txTitleInput">Title / Merchant</label>
+              <input type="text" id="txTitleInput" class="input-control" placeholder="e.g., Swiggy, Metro, Salary..." maxlength="80" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="txDateInput">Date</label>
+              <input type="date" id="txDateInput" class="input-control" required />
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="txCategoryInput">Select Category</label>
+              <select id="txCategoryInput" class="is-hidden" required></select>
+              <div id="txCategoryGrid" class="category-pill-grid" role="radiogroup" aria-label="Select Category"></div>
+            </div>
+
+            <div class="form-group full">
+              <span class="form-label">Payment Mode</span>
+              <div id="txMethodPills" class="pill-selector-grid"></div>
+            </div>
+
+            <div class="form-group full">
+              <span class="form-label">Spend Nature / Tag</span>
+              <div id="txTagPills" class="pill-selector-grid"></div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="txNotesInput">Notes (Optional)</label>
+              <textarea id="txNotesInput" class="textarea-control" placeholder="Add merchant, UPI reference or details..." maxlength="200"></textarea>
+            </div>
+          </div>
+
+          <div id="txFormError" class="form-error" role="alert"></div>
+
+          <div class="modal-footer">
+            <button type="button" id="cancelTxModalBtn" class="btn btn-secondary">Cancel</button>
+            <button type="submit" id="txSubmitBtn" class="btn btn-primary">Save Entry</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Modal: Elite Monthly Budget Setup Popup
+       ====================================================================== -->
+  <div id="budgetSetupModalBackdrop" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="budgetSetupTitle">
+    <div class="modal-dialog modal-dialog-elite">
+      <div class="modal-elite-header">
+        <div class="modal-elite-title-wrap">
+          <div class="modal-elite-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" fill="currentColor" fill-opacity="0.18"/><path d="M12 3.5V12h8.5"/></svg>
+          </div>
+          <div>
+            <h3 id="budgetSetupTitle" class="modal-title">Set Your Monthly Budget</h3>
+            <p class="modal-elite-sub">Define your INR (₹) spending cap &amp; savings target</p>
+          </div>
+        </div>
+        <button type="button" id="closeBudgetSetupBtn" class="modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-elite-body">
+        <form id="budgetSetupForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="setupMonthlyBudgetInput">Monthly Expense Budget Limit (₹ INR)</label>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">₹</span>
+                <input type="number" id="setupMonthlyBudgetInput" class="input-control currency-input-lg" placeholder="25000" min="1" step="100" required />
+              </div>
+              <div class="modal-section-label" style="margin-top:10px; margin-bottom:5px;">Quick Select Budget</div>
+              <div id="budgetSetupQuickChips" class="quick-amount-row">
+                <button type="button" class="quick-amt-chip" data-budget-amt="15000">₹15,000</button>
+                <button type="button" class="quick-amt-chip" data-budget-amt="25000">₹25,000</button>
+                <button type="button" class="quick-amt-chip" data-budget-amt="40000">₹40,000</button>
+                <button type="button" class="quick-amt-chip" data-budget-amt="60000">₹60,000</button>
+                <button type="button" class="quick-amt-chip" data-budget-amt="100000">₹1,00,000</button>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label" for="setupSavingsGoalInput">Monthly Savings Goal (₹ INR, Optional)</label>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">₹</span>
+                <input type="number" id="setupSavingsGoalInput" class="input-control" placeholder="10000" min="0" step="100" />
+              </div>
+            </div>
+          </div>
+
+          <div id="budgetSetupError" class="form-error" role="alert"></div>
+
+          <div class="modal-footer" style="justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="goBudgetsSetupBtn" class="btn btn-secondary btn-sm">Customize Categories</button>
+            <div style="display:flex; gap:8px;">
+              <button type="button" id="skipBudgetSetupBtn" class="btn btn-secondary">Skip</button>
+              <button type="submit" class="btn btn-primary">Save Budget (₹)</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       Modal: Elite Interactive Round Profile Photo Cropper & Editor
+       ====================================================================== -->
+  <div id="avatarCropModalBackdrop" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="avatarCropTitle">
+    <div class="modal-dialog modal-dialog-sm modal-dialog-elite">
+      <div class="modal-elite-header">
+        <div class="modal-elite-title-wrap">
+          <div class="modal-elite-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.18"/><circle cx="12" cy="9.5" r="3"/><path d="M7 18.5a5.5 5.5 0 0 1 10 0"/></svg>
+          </div>
+          <div>
+            <h3 id="avatarCropTitle" class="modal-title">Edit &amp; Crop Photo</h3>
+            <p class="modal-elite-sub">Drag, zoom, or rotate inside the round frame</p>
+          </div>
+        </div>
+        <button type="button" id="closeCropModalBtn" class="modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-elite-body">
+        <div class="crop-stage">
+          <div class="crop-circle-frame">
+            <canvas id="avatarCropCanvas" width="240" height="240"></canvas>
+          </div>
+          <span class="crop-drag-hint">Drag photo to reposition</span>
+        </div>
+
+        <div class="crop-controls">
+          <div class="crop-zoom-row">
+            <button type="button" id="cropZoomOutBtn" class="icon-btn" title="Zoom out" aria-label="Zoom out">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <input type="range" id="cropZoomRange" class="crop-range-input" min="1" max="3" step="0.05" value="1" aria-label="Zoom level" />
+            <button type="button" id="cropZoomInBtn" class="icon-btn" title="Zoom in" aria-label="Zoom in">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+          </div>
+
+          <div class="crop-action-row">
+            <button type="button" id="cropRotateBtn" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>Rotate 90°</span>
+            </button>
+            <button type="button" id="cropResetBtn" class="btn btn-secondary btn-sm">Reset</button>
+          </div>
+        </div>
 
         <div class="modal-footer">
-          <button type="button" id="cancelTxModalBtn" class="btn btn-secondary">Cancel</button>
-          <button type="submit" id="txSubmitBtn" class="btn btn-primary">Save Entry</button>
+          <button type="button" id="cancelCropModalBtn" class="btn btn-secondary">Cancel</button>
+          <button type="button" id="saveCropBtn" class="btn btn-primary">Save Photo</button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
   <!-- Confirmation Dialog -->
   <div id="confirmModalBackdrop" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
-    <div class="modal-dialog modal-dialog-sm">
-      <div class="modal-header">
-        <h3 id="confirmModalTitle" class="modal-title">Confirm Action</h3>
+    <div class="modal-dialog modal-dialog-sm modal-dialog-elite">
+      <div class="modal-elite-header danger">
+        <div class="modal-elite-title-wrap">
+          <div class="modal-elite-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity="0.18"/><path d="M12 8v4.5M12 16h.01"/></svg>
+          </div>
+          <div>
+            <h3 id="confirmModalTitle" class="modal-title">Confirm Action</h3>
+            <p class="modal-elite-sub">Please verify before continuing</p>
+          </div>
+        </div>
         <button type="button" id="closeConfirmModalBtn" class="modal-close" aria-label="Close modal">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <p id="confirmModalMessage" style="font-size:0.9rem; color:var(--text-secondary); line-height:1.55;"></p>
-      <div class="modal-footer">
-        <button type="button" id="cancelConfirmModalBtn" class="btn btn-secondary">Cancel</button>
-        <button type="button" id="confirmModalActionBtn" class="btn btn-danger">Confirm</button>
+      <div class="modal-elite-body">
+        <p id="confirmModalMessage" style="font-size:0.9rem; color:var(--text-secondary); line-height:1.55;"></p>
+        <div class="modal-footer">
+          <button type="button" id="cancelConfirmModalBtn" class="btn btn-secondary">Cancel</button>
+          <button type="button" id="confirmModalActionBtn" class="btn btn-danger">Confirm</button>
+        </div>
       </div>
     </div>
   </div>

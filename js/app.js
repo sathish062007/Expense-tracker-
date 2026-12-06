@@ -40,6 +40,7 @@
     activeMonth: Store.getCurrentYearMonth(),
     theme: 'light',
     activeView: 'dashboard',
+    analyticsMode: 'expense', // 'income' | 'expense'
     authMode: 'signin',
     editingTxId: null,
     confirmAction: null,
@@ -116,6 +117,10 @@
 
     UI.renderUserProfile(user);
     switchView('dashboard');
+
+    if (!state.budgets.budgetConfigured && state.budgets.monthlyBudget <= 0) {
+      openBudgetSetupModal();
+    }
   }
 
   function lockAppToAuth() {
@@ -219,6 +224,27 @@
     }))
       .filter((item) => item.value > 0)
       .sort((a, b) => b.value - a.value);
+  }
+
+  function buildEmeraldWeekdayBars(monthTxs, mode) {
+    const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const fullNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const totals = new Array(7).fill(0);
+
+    monthTxs.forEach((tx) => {
+      if (tx.type !== mode || !tx.date) return;
+      const parts = tx.date.split('-').map(Number);
+      if (parts.length !== 3) return;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      const monIdx = (d.getDay() + 6) % 7; // Mon=0 .. Sun=6
+      totals[monIdx] += Number(tx.amount) || 0;
+    });
+
+    return dayLabels.map((lbl, idx) => ({
+      label: lbl,
+      fullLabel: `${fullNames[idx]} (${mode === 'income' ? 'Income' : 'Expenses'})`,
+      value: totals[idx]
+    }));
   }
 
   function buildSixMonthSeries(anchorYm) {
@@ -328,6 +354,7 @@
 
     const filteredHistory = getFilteredHistoryTransactions();
     UI.renderHistoryList(filteredHistory, state.filters.sort);
+    UI.renderAnalyticsModelSection(metrics, state.analyticsMode);
     UI.renderAnalyticsInsights(monthTxs, ym);
     UI.renderBudgetsView(metrics.categorySpendMap, state.budgets);
 
@@ -344,6 +371,12 @@
           { formatMoney: formatMoneyFn }
         );
       } else if (state.activeView === 'analytics') {
+        const emeraldBars = buildEmeraldWeekdayBars(monthTxs, state.analyticsMode);
+        Charts.renderEmeraldBarChart(
+          document.getElementById('analyticsEmeraldChart'),
+          emeraldBars,
+          { formatMoney: formatMoneyFn }
+        );
         const dailyPoints = buildDailySpendPoints(ym, monthTxs);
         Charts.renderDailySpendChart(
           document.getElementById('analyticsDailyChart'),
@@ -432,14 +465,6 @@
      Unique Transaction Modal Controls (Presets, Quick Amounts, Pills)
      ------------------------------------------------------------------------ */
   function renderModalStaticControls() {
-    const presetsEl = document.getElementById('txPresetChips');
-    if (presetsEl) {
-      presetsEl.innerHTML = C.QUICK_PRESETS.map(
-        (p, idx) =>
-          `<button type="button" class="preset-chip" data-preset-idx="${idx}">${UI.escapeHtml(p.label)}${p.amount ? ` ₹${p.amount}` : ''}</button>`
-      ).join('');
-    }
-
     const amountsEl = document.getElementById('txQuickAmounts');
     if (amountsEl) {
       amountsEl.innerHTML = C.QUICK_AMOUNTS.map(
@@ -450,7 +475,7 @@
     const methodEl = document.getElementById('txMethodPills');
     if (methodEl) {
       methodEl.innerHTML = C.PAYMENT_METHODS.map(
-        (m) => `<button type="button" class="option-pill-btn" data-method="${UI.escapeHtml(m)}">${UI.escapeHtml(m)}</button>`
+        (m) => `<button type="button" class="option-pill-btn" data-method="${UI.escapeHtml(m)}"><span class="inline-mode-icon">${C.getPaymentModeIcon(m)}</span>${UI.escapeHtml(m)}</button>`
       ).join('');
     }
 
@@ -478,14 +503,39 @@
 
   function populateModalCategories(type, selectedCategory) {
     const select = document.getElementById('txCategoryInput');
+    const grid = document.getElementById('txCategoryGrid');
     if (!select) return;
     const list = type === 'income' ? C.INCOME_CATEGORIES : C.EXPENSE_CATEGORIES;
     select.innerHTML = list
       .map((cat) => `<option value="${UI.escapeHtml(cat.id)}">${UI.escapeHtml(cat.label)}</option>`)
       .join('');
-    if (selectedCategory && list.some((c) => c.id === selectedCategory)) {
-      select.value = selectedCategory;
+    const activeCat =
+      selectedCategory && list.some((c) => c.id === selectedCategory)
+        ? selectedCategory
+        : list[0].id;
+    select.value = activeCat;
+
+    if (grid) {
+      grid.innerHTML = list
+        .map((cat) => {
+          const isActive = cat.id === activeCat;
+          return `
+            <button type="button" class="cat-pill-chip ${isActive ? 'active' : ''}" data-cat-id="${UI.escapeHtml(cat.id)}" style="--cat-color:${cat.color}; --cat-bg:${cat.bg};">
+              <span class="cat-pill-icon">${cat.icon}</span>
+              <span>${UI.escapeHtml(cat.label)}</span>
+            </button>
+          `;
+        })
+        .join('');
     }
+  }
+
+  function setModalCategory(categoryId) {
+    const select = document.getElementById('txCategoryInput');
+    if (select) select.value = categoryId;
+    document.querySelectorAll('#txCategoryGrid .cat-pill-chip').forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-cat-id') === categoryId);
+    });
   }
 
   function setModalType(type, selectedCategory) {
@@ -506,7 +556,6 @@
     const titleEl = document.getElementById('txModalTitle');
     const submitBtn = document.getElementById('txSubmitBtn');
     const errorEl = document.getElementById('txFormError');
-    const presetSection = document.getElementById('txPresetSection');
     if (errorEl) errorEl.textContent = '';
 
     form.reset();
@@ -517,7 +566,6 @@
       state.editingTxId = tx.id;
       titleEl.textContent = 'Edit Transaction';
       submitBtn.textContent = 'Save Changes';
-      if (presetSection) presetSection.classList.add('is-hidden');
 
       setModalType(tx.type, tx.category);
       setModalMethod(tx.method || 'UPI');
@@ -529,9 +577,8 @@
       document.getElementById('txNotesInput').value = tx.notes || '';
     } else if (duplicateFromTx) {
       state.editingTxId = null;
-      titleEl.textContent = 'Repeat Transaction (₹)';
-      submitBtn.textContent = 'Save Repeated Entry';
-      if (presetSection) presetSection.classList.remove('is-hidden');
+      titleEl.textContent = duplicateFromTx._isPreset ? 'Quick Entry (₹)' : 'Repeat Transaction (₹)';
+      submitBtn.textContent = duplicateFromTx._isPreset ? 'Save Entry' : 'Save Repeated Entry';
 
       setModalType(duplicateFromTx.type, duplicateFromTx.category);
       setModalMethod(duplicateFromTx.method || 'UPI');
@@ -545,7 +592,6 @@
       state.editingTxId = null;
       titleEl.textContent = 'Add Transaction (₹)';
       submitBtn.textContent = 'Save Entry';
-      if (presetSection) presetSection.classList.remove('is-hidden');
 
       setModalType(defaultType || 'expense');
       setModalMethod('UPI');
@@ -558,7 +604,7 @@
 
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
-    setTimeout(() => document.getElementById('txTitleInput').focus(), 80);
+    setTimeout(() => document.getElementById('txAmountInput').focus(), 80);
   }
 
   function closeTransactionModal() {
@@ -635,6 +681,63 @@
   }
 
   /* ------------------------------------------------------------------------
+     Post-Login Monthly Budget Setup Popup
+     ------------------------------------------------------------------------ */
+  function openBudgetSetupModal() {
+    const modal = document.getElementById('budgetSetupModalBackdrop');
+    if (!modal) return;
+    const errorEl = document.getElementById('budgetSetupError');
+    if (errorEl) errorEl.textContent = '';
+    const budgetInput = document.getElementById('setupMonthlyBudgetInput');
+    const goalInput = document.getElementById('setupSavingsGoalInput');
+    const currentBudget = state.budgets.monthlyBudget > 0 ? state.budgets.monthlyBudget : '';
+    if (budgetInput) budgetInput.value = currentBudget;
+    if (goalInput) goalInput.value = state.budgets.savingsGoal > 0 ? state.budgets.savingsGoal : '';
+    syncBudgetSetupQuickChips(String(currentBudget));
+
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => budgetInput && budgetInput.focus(), 80);
+  }
+
+  function syncBudgetSetupQuickChips(valStr) {
+    document.querySelectorAll('#budgetSetupQuickChips .quick-amt-chip').forEach((chip) => {
+      chip.classList.toggle('active', chip.getAttribute('data-budget-amt') === String(valStr || '').trim());
+    });
+  }
+
+  function closeBudgetSetupModal() {
+    const modal = document.getElementById('budgetSetupModalBackdrop');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function handleBudgetSetupSubmit(e) {
+    e.preventDefault();
+    if (!state.currentUser) return;
+    const errorEl = document.getElementById('budgetSetupError');
+    const monthlyVal = parseFloat(document.getElementById('setupMonthlyBudgetInput').value);
+    const goalVal = parseFloat(document.getElementById('setupSavingsGoalInput').value) || 0;
+
+    if (isNaN(monthlyVal) || monthlyVal <= 0) {
+      if (errorEl) errorEl.textContent = 'Please enter a monthly budget amount greater than ₹0.';
+      return;
+    }
+
+    state.budgets = {
+      ...state.budgets,
+      budgetConfigured: true,
+      monthlyBudget: Math.round(monthlyVal * 100) / 100,
+      savingsGoal: Math.max(0, Math.round(goalVal * 100) / 100)
+    };
+    persistCurrentBundle();
+    closeBudgetSetupModal();
+    renderAll();
+    UI.showToast(`Monthly budget set to ${UI.formatMoney(state.budgets.monthlyBudget)}`, 'success');
+  }
+
+  /* ------------------------------------------------------------------------
      Confirm Modal
      ------------------------------------------------------------------------ */
   function openConfirmModal({ title, message, confirmLabel, onConfirm }) {
@@ -705,7 +808,7 @@
       categories[cat] = Math.max(0, parseFloat(input.value) || 0);
     });
 
-    state.budgets = { monthlyBudget, savingsGoal, categories };
+    state.budgets = { budgetConfigured: true, monthlyBudget, savingsGoal, categories };
     persistCurrentBundle();
     renderAll();
     UI.showToast('Monthly ₹ budget limits saved', 'success');
@@ -732,6 +835,172 @@
     UI.showToast('Signed out securely', 'info');
   }
 
+  const cropState = {
+    img: null,
+    originalDataUrl: '',
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    rotationDeg: 0,
+    dragging: false,
+    startX: 0,
+    startY: 0
+  };
+
+  function drawCropCanvas() {
+    const canvas = document.getElementById('avatarCropCanvas');
+    if (!canvas || !cropState.img) return;
+    const size = 240;
+    const dpr = Math.min(global.devicePixelRatio || 1, 2);
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+
+    const img = cropState.img;
+    const rad = (cropState.rotationDeg * Math.PI) / 180;
+    const rot90 = cropState.rotationDeg % 180 !== 0;
+    const dispW = rot90 ? img.height : img.width;
+    const dispH = rot90 ? img.width : img.height;
+
+    const baseScale = Math.max(size / dispW, size / dispH);
+    const scale = baseScale * cropState.zoom;
+
+    // Clamp offsets so image always covers the circular frame
+    const maxPanX = Math.max(0, (dispW * scale - size) / 2);
+    const maxPanY = Math.max(0, (dispH * scale - size) / 2);
+    cropState.offsetX = Math.min(maxPanX, Math.max(-maxPanX, cropState.offsetX));
+    cropState.offsetY = Math.min(maxPanY, Math.max(-maxPanY, cropState.offsetY));
+
+    ctx.save();
+    ctx.translate(size / 2 + cropState.offsetX, size / 2 + cropState.offsetY);
+    ctx.rotate(rad);
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2);
+    ctx.restore();
+  }
+
+  function openCropModal(srcDataUrl) {
+    if (!srcDataUrl) return;
+    const img = new Image();
+    img.onload = function () {
+      cropState.img = img;
+      cropState.originalDataUrl = srcDataUrl;
+      cropState.zoom = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      cropState.rotationDeg = 0;
+      cropState.dragging = false;
+
+      const zoomRange = document.getElementById('cropZoomRange');
+      if (zoomRange) zoomRange.value = '1';
+
+      drawCropCanvas();
+
+      const modal = document.getElementById('avatarCropModalBackdrop');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    };
+    img.onerror = function () {
+      UI.showToast('Could not load the image for cropping', 'error');
+    };
+    img.src = srcDataUrl;
+  }
+
+  function closeCropModal() {
+    const modal = document.getElementById('avatarCropModalBackdrop');
+    if (!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    cropState.dragging = false;
+  }
+
+  function saveCroppedAvatar() {
+    if (!state.currentUser || !cropState.img) return;
+    const outSize = 256;
+    const previewSize = 240;
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = outSize;
+    outCanvas.height = outSize;
+    const ctx = outCanvas.getContext('2d');
+
+    const img = cropState.img;
+    const rad = (cropState.rotationDeg * Math.PI) / 180;
+    const rot90 = cropState.rotationDeg % 180 !== 0;
+    const dispW = rot90 ? img.height : img.width;
+    const dispH = rot90 ? img.width : img.height;
+
+    const baseScale = Math.max(previewSize / dispW, previewSize / dispH);
+    const ratio = outSize / previewSize;
+    const scale = baseScale * cropState.zoom * ratio;
+
+    ctx.save();
+    ctx.translate(outSize / 2 + cropState.offsetX * ratio, outSize / 2 + cropState.offsetY * ratio);
+    ctx.rotate(rad);
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, -img.width / 2, -img.height / 2);
+    ctx.restore();
+
+    const croppedUrl = outCanvas.toDataURL('image/jpeg', 0.88);
+    const updatedUser = Store.updateUserAvatar(
+      state.currentUser.email,
+      croppedUrl,
+      cropState.originalDataUrl
+    );
+    if (updatedUser) {
+      state.currentUser = updatedUser;
+      UI.renderUserProfile(updatedUser);
+      closeCropModal();
+      UI.showToast('Profile photo saved', 'success');
+    }
+  }
+
+  function processAndSaveAvatar(file) {
+    if (!state.currentUser || !file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+      UI.showToast('Please select a valid image file (PNG, JPG, WEBP)', 'error');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const img = new Image();
+      img.onload = function () {
+        // Resize original down to max 720px so localStorage stays lightweight for future re-crops
+        const maxDim = 720;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          const factor = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * factor);
+          h = Math.round(h * factor);
+        }
+        const origCanvas = document.createElement('canvas');
+        origCanvas.width = w;
+        origCanvas.height = h;
+        origCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const compressedOriginal = origCanvas.toDataURL('image/jpeg', 0.88);
+        openCropModal(compressedOriginal);
+      };
+      img.onerror = function () {
+        UI.showToast('Could not read the selected image', 'error');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleRemoveAvatar() {
+    if (!state.currentUser) return;
+    const updatedUser = Store.updateUserAvatar(state.currentUser.email, '', '');
+    if (updatedUser) {
+      state.currentUser = updatedUser;
+      UI.renderUserProfile(updatedUser);
+      UI.showToast('Profile photo removed', 'info');
+    }
+  }
+
   /* ------------------------------------------------------------------------
      Event Binding & Init
      ------------------------------------------------------------------------ */
@@ -743,9 +1012,100 @@
     document.getElementById('authForm').addEventListener('submit', handleAuthSubmit);
     document.getElementById('authThemeToggleBtn').addEventListener('click', toggleTheme);
 
-    // Logout Buttons
-    document.getElementById('sidebarLogoutBtn').addEventListener('click', handleLogout);
+    // Logout Button
     document.getElementById('settingsLogoutBtn').addEventListener('click', handleLogout);
+
+    // Profile Photo Upload, Edit/Crop & Remove
+    const avatarInput = document.getElementById('avatarUploadInput');
+    document.getElementById('uploadAvatarBtn').addEventListener('click', () => avatarInput.click());
+    document.getElementById('settingsAvatarPreview').addEventListener('click', () => {
+      if (state.currentUser && state.currentUser.avatar) {
+        openCropModal(state.currentUser.originalAvatar || state.currentUser.avatar);
+      } else {
+        avatarInput.click();
+      }
+    });
+    document.getElementById('editAvatarBtn').addEventListener('click', () => {
+      if (state.currentUser && state.currentUser.avatar) {
+        openCropModal(state.currentUser.originalAvatar || state.currentUser.avatar);
+      }
+    });
+    document.getElementById('removeAvatarBtn').addEventListener('click', handleRemoveAvatar);
+    avatarInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) processAndSaveAvatar(file);
+      e.target.value = '';
+    });
+
+    // Interactive Crop Modal Controls
+    const cropCanvas = document.getElementById('avatarCropCanvas');
+    const cropZoomRange = document.getElementById('cropZoomRange');
+
+    cropCanvas.addEventListener('pointerdown', (e) => {
+      cropState.dragging = true;
+      cropState.startX = e.clientX - cropState.offsetX;
+      cropState.startY = e.clientY - cropState.offsetY;
+      cropCanvas.setPointerCapture(e.pointerId);
+    });
+
+    cropCanvas.addEventListener('pointermove', (e) => {
+      if (!cropState.dragging) return;
+      cropState.offsetX = e.clientX - cropState.startX;
+      cropState.offsetY = e.clientY - cropState.startY;
+      drawCropCanvas();
+    });
+
+    const stopCropDrag = () => {
+      cropState.dragging = false;
+    };
+    cropCanvas.addEventListener('pointerup', stopCropDrag);
+    cropCanvas.addEventListener('pointercancel', stopCropDrag);
+
+    cropCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.1 : -0.1;
+      cropState.zoom = Math.min(3, Math.max(1, Math.round((cropState.zoom + delta) * 100) / 100));
+      cropZoomRange.value = String(cropState.zoom);
+      drawCropCanvas();
+    }, { passive: false });
+
+    cropZoomRange.addEventListener('input', (e) => {
+      cropState.zoom = parseFloat(e.target.value) || 1;
+      drawCropCanvas();
+    });
+
+    document.getElementById('cropZoomInBtn').addEventListener('click', () => {
+      cropState.zoom = Math.min(3, Math.round((cropState.zoom + 0.15) * 100) / 100);
+      cropZoomRange.value = String(cropState.zoom);
+      drawCropCanvas();
+    });
+
+    document.getElementById('cropZoomOutBtn').addEventListener('click', () => {
+      cropState.zoom = Math.max(1, Math.round((cropState.zoom - 0.15) * 100) / 100);
+      cropZoomRange.value = String(cropState.zoom);
+      drawCropCanvas();
+    });
+
+    document.getElementById('cropRotateBtn').addEventListener('click', () => {
+      cropState.rotationDeg = (cropState.rotationDeg + 90) % 360;
+      drawCropCanvas();
+    });
+
+    document.getElementById('cropResetBtn').addEventListener('click', () => {
+      cropState.zoom = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      cropState.rotationDeg = 0;
+      cropZoomRange.value = '1';
+      drawCropCanvas();
+    });
+
+    document.getElementById('saveCropBtn').addEventListener('click', saveCroppedAvatar);
+    document.getElementById('closeCropModalBtn').addEventListener('click', closeCropModal);
+    document.getElementById('cancelCropModalBtn').addEventListener('click', closeCropModal);
+    document.getElementById('avatarCropModalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'avatarCropModalBackdrop') closeCropModal();
+    });
 
     // Navigation
     document.querySelectorAll('[data-nav]').forEach((btn) => {
@@ -763,8 +1123,7 @@
       }
     });
 
-    // Theme toggles
-    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+    // Theme selector in Settings
     document.getElementById('settingThemeSelect').addEventListener('change', (e) => {
       Store.saveTheme(e.target.value);
       applyTheme(e.target.value);
@@ -790,24 +1149,6 @@
       btn.addEventListener('click', () => setModalType(btn.getAttribute('data-type')));
     });
 
-    // Quick Presets in Modal
-    document.getElementById('txPresetChips').addEventListener('click', (e) => {
-      const chip = e.target.closest('.preset-chip[data-preset-idx]');
-      if (!chip) return;
-      const preset = C.QUICK_PRESETS[Number(chip.getAttribute('data-preset-idx'))];
-      if (!preset) return;
-      setModalType(preset.type, preset.category);
-      setModalMethod(preset.method);
-      setModalTag(preset.tag);
-      document.getElementById('txTitleInput').value = preset.label;
-      if (preset.amount) {
-        document.getElementById('txAmountInput').value = preset.amount;
-      } else {
-        document.getElementById('txAmountInput').value = '';
-        document.getElementById('txAmountInput').focus();
-      }
-    });
-
     // Quick Amount Chips in Modal
     document.getElementById('txQuickAmounts').addEventListener('click', (e) => {
       const chip = e.target.closest('.quick-amt-chip[data-add-amt]');
@@ -818,7 +1159,12 @@
       input.value = cur + addVal;
     });
 
-    // Modal Payment Mode & Tag Pills
+    // Modal Category Pill Selection, Payment Mode & Tag Pills
+    document.getElementById('txCategoryGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-pill-chip[data-cat-id]');
+      if (btn) setModalCategory(btn.getAttribute('data-cat-id'));
+    });
+
     document.getElementById('txMethodPills').addEventListener('click', (e) => {
       const btn = e.target.closest('.option-pill-btn[data-method]');
       if (btn) setModalMethod(btn.getAttribute('data-method'));
@@ -929,11 +1275,69 @@
       UI.renderHistoryList(getFilteredHistoryTransactions(), state.filters.sort);
     });
 
+    const walletBudgetTile = document.getElementById('walletSetBudgetTile');
+    if (walletBudgetTile) {
+      walletBudgetTile.addEventListener('click', openBudgetSetupModal);
+    }
+
+    // Analytics Income / Expense Pill Toggle
+    document.querySelectorAll('[data-analytics-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.analyticsMode = btn.getAttribute('data-analytics-mode');
+        document.querySelectorAll('[data-analytics-mode]').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-analytics-mode') === state.analyticsMode);
+        });
+        renderAll();
+      });
+    });
+
+    // Analytics Category Mini Card Click -> Filter in Transactions
+    const catStrip = document.getElementById('analyticsCategoryStrip');
+    if (catStrip) {
+      catStrip.addEventListener('click', (e) => {
+        const card = e.target.closest('.payment-mini-card[data-category]');
+        if (!card) return;
+        const cat = card.getAttribute('data-category');
+        state.filters.type = 'expense';
+        state.filters.category = cat;
+        state.filters.scope = 'month';
+        state.filters.quickPill = 'all';
+        document.getElementById('filterType').value = 'expense';
+        document.getElementById('filterCategory').value = cat;
+        document.getElementById('filterScope').value = 'month';
+        document.querySelectorAll('.quick-pill-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-quick-pill') === 'all');
+        });
+        switchView('transactions');
+      });
+    }
+
     // Budgets Form
     document.getElementById('budgetsForm').addEventListener('submit', handleSaveBudgets);
 
+    // Budget Setup Popup Modal
+    document.getElementById('budgetSetupForm').addEventListener('submit', handleBudgetSetupSubmit);
+    document.getElementById('closeBudgetSetupBtn').addEventListener('click', closeBudgetSetupModal);
+    document.getElementById('skipBudgetSetupBtn').addEventListener('click', closeBudgetSetupModal);
+    document.getElementById('goBudgetsSetupBtn').addEventListener('click', () => {
+      closeBudgetSetupModal();
+      switchView('budgets');
+    });
+    document.getElementById('budgetSetupQuickChips').addEventListener('click', (e) => {
+      const chip = e.target.closest('.quick-amt-chip[data-budget-amt]');
+      if (!chip) return;
+      const val = chip.getAttribute('data-budget-amt');
+      document.getElementById('setupMonthlyBudgetInput').value = val;
+      syncBudgetSetupQuickChips(val);
+    });
+    document.getElementById('setupMonthlyBudgetInput').addEventListener('input', (e) => {
+      syncBudgetSetupQuickChips(e.target.value);
+    });
+    document.getElementById('budgetSetupModalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'budgetSetupModalBackdrop') closeBudgetSetupModal();
+    });
+
     // CSV Export
-    document.getElementById('topbarExportBtn').addEventListener('click', () => handleExportCSV(false));
     document.getElementById('historyExportBtn').addEventListener('click', () => handleExportCSV(true));
     document.getElementById('settingsExportAllBtn').addEventListener('click', () => {
       if (state.transactions.length === 0) {
@@ -963,6 +1367,8 @@
       if (e.key === 'Escape') {
         closeTransactionModal();
         closeConfirmModal();
+        closeBudgetSetupModal();
+        closeCropModal();
       }
     });
 
