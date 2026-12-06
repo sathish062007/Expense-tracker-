@@ -1379,6 +1379,127 @@
         if (state.currentUser) renderAll();
       }, 120);
     });
+
+    // PWA Install Prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallAppUI();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallAppUI();
+      UI.showToast('HASATZ EXPENSE installed as an app', 'success');
+    });
+
+    const installAppBtn = document.getElementById('installAppBtn');
+    if (installAppBtn) {
+      installAppBtn.addEventListener('click', handleInstallAppClick);
+    }
+  }
+
+  let deferredInstallPrompt = null;
+
+  function isNativeCapacitorApp() {
+    return Boolean(
+      global.Capacitor &&
+      typeof global.Capacitor.isNativePlatform === 'function' &&
+      global.Capacitor.isNativePlatform()
+    );
+  }
+
+  function isStandalonePwa() {
+    if (isNativeCapacitorApp()) return true;
+    const standaloneQuery = global.matchMedia && global.matchMedia('(display-mode: standalone)').matches;
+    const iosStandalone = Boolean(global.navigator && global.navigator.standalone);
+    return Boolean(standaloneQuery || iosStandalone);
+  }
+
+  function updateInstallAppUI() {
+    const statusEl = document.getElementById('installAppStatusText');
+    const btn = document.getElementById('installAppBtn');
+    if (!statusEl || !btn) return;
+
+    if (isNativeCapacitorApp()) {
+      statusEl.textContent = 'Running inside HASATZ EXPENSE Android app';
+      btn.textContent = 'Android App';
+      btn.disabled = true;
+      return;
+    }
+
+    if (isStandalonePwa()) {
+      statusEl.textContent = 'Installed as standalone app with offline cache';
+      btn.textContent = 'Installed';
+      btn.disabled = true;
+      return;
+    }
+
+    btn.disabled = false;
+    if (deferredInstallPrompt) {
+      statusEl.textContent = 'Ready to install on your home screen or desktop';
+      btn.textContent = 'Install App';
+    } else {
+      statusEl.textContent = 'Install via Chrome/Edge icon or Safari Share → Add to Home Screen';
+      btn.textContent = 'Install Guide';
+    }
+  }
+
+  async function handleInstallAppClick() {
+    if (isStandalonePwa()) {
+      updateInstallAppUI();
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try {
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          UI.showToast('Installing HASATZ EXPENSE...', 'success');
+        }
+      } catch (_err) {
+        // Ignore prompt cancellation errors
+      }
+      deferredInstallPrompt = null;
+      updateInstallAppUI();
+      return;
+    }
+
+    const ua = (global.navigator && global.navigator.userAgent) || '';
+    const isIOS = /iPad|iPhone|iPod/i.test(ua);
+    if (isIOS) {
+      UI.showToast('In Safari, tap Share then "Add to Home Screen"', 'info');
+    } else {
+      UI.showToast('Use your browser menu (⋮) → "Install app" or "Add to Home screen"', 'info');
+    }
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in global.navigator)) return;
+    if (isNativeCapacitorApp()) return;
+    const protocol = global.location && global.location.protocol;
+    const host = global.location && global.location.hostname;
+    const isLocalhost = host === 'localhost' || host === '127.0.0.1';
+    if (protocol !== 'https:' && !isLocalhost) return;
+
+    global.navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Service worker registration failed:', err);
+    });
+  }
+
+  function applyLaunchIntentFromURL() {
+    if (!state.currentUser || !global.location) return;
+    const params = new URLSearchParams(global.location.search);
+    const viewParam = params.get('view');
+    const actionParam = params.get('action');
+
+    if (viewParam && VIEW_META[viewParam]) {
+      switchView(viewParam);
+    }
+    if (actionParam === 'add-expense') {
+      openTransactionModal(null, 'expense');
+    }
   }
 
   function init() {
@@ -1387,10 +1508,13 @@
     populateHistoryFilters();
     setAuthMode('signin');
     bindEvents();
+    updateInstallAppUI();
+    registerServiceWorker();
 
     const user = Store.getCurrentUser();
     if (user) {
       unlockAppForUser(user);
+      applyLaunchIntentFromURL();
     } else {
       lockAppToAuth();
     }

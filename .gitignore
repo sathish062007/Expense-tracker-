@@ -1,0 +1,10 @@
+node_modules/
+www/
+.idea/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+.DS_Store
+Thumbs.db
+*.log
