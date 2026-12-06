@@ -438,10 +438,9 @@
     });
 
     const meta = VIEW_META[viewId];
-    const titleEl = document.getElementById('topbarPageTitle');
-    const subEl = document.getElementById('topbarPageSubtitle');
-    if (titleEl) titleEl.textContent = meta.title;
-    if (subEl) subEl.textContent = meta.subtitle;
+    if (meta) {
+      document.title = `${meta.title} — HASATZ EXPENSE`;
+    }
 
     renderAll();
     window.scrollTo({ top: 0 });

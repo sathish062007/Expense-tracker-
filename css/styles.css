@@ -630,118 +630,6 @@ canvas {
   min-height: 100vh;
 }
 
-/* Top Header Bar */
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  height: var(--topbar-height);
-  background: var(--bg-header);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-color);
-  padding: 0 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.topbar-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.topbar-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  flex-shrink: 0;
-}
-
-.topbar-brand .brand-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid var(--border-color);
-}
-
-.topbar-brand .brand-name {
-  font-size: 0.95rem;
-  color: var(--text-primary);
-}
-
-.topbar-brand .brand-tagline {
-  font-size: 0.64rem;
-  color: var(--text-muted);
-}
-
-.topbar-divider {
-  width: 1px;
-  height: 28px;
-  background: var(--border-color);
-  flex-shrink: 0;
-}
-
-.topbar-avatar-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-full);
-  background: #064e3b;
-  color: #bef264;
-  border: 2px solid var(--brand-secondary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-display);
-  font-size: 0.9rem;
-  font-weight: 700;
-  overflow: hidden;
-  flex-shrink: 0;
-  transition: transform var(--transition-fast);
-}
-
-.topbar-avatar-btn:hover {
-  transform: scale(1.04);
-}
-
-.topbar-avatar-btn.has-photo {
-  background: var(--bg-surface);
-}
-
-.page-heading-wrap {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.page-title {
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.page-subtitle {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
 /* Month Switcher Pill */
 .month-switcher {
   display: flex;
@@ -902,7 +790,7 @@ canvas {
 
 .content-container {
   flex: 1;
-  padding: 24px 28px 116px;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 28px 116px;
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
