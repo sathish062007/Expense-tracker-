@@ -18,6 +18,7 @@
     cameraStream: null,
     scanRafId: null,
     lastScanTick: 0,
+    lastBadQrToastAt: 0,
     torchEnabled: false,
     barcodeDetector: null,
     currentQr: null,
@@ -179,8 +180,18 @@
       scanState.cameraStream = stream;
       const videoEl = document.getElementById('scanQrVideo');
       if (videoEl) {
+        videoEl.autoplay = true;
+        videoEl.muted = true;
+        videoEl.playsInline = true;
+        videoEl.setAttribute('autoplay', '');
+        videoEl.setAttribute('muted', '');
+        videoEl.setAttribute('playsinline', '');
         videoEl.srcObject = stream;
-        await videoEl.play();
+        try {
+          await videoEl.play();
+        } catch (_playErr) {
+          // Video stream remains ready even if autoplay promise rejects
+        }
       }
       if (hintEl) hintEl.textContent = 'Align the UPI QR code inside the frame';
 
@@ -283,7 +294,11 @@
     if (!parsed.ok) {
       const hintEl = document.getElementById('scanStatusHint');
       if (hintEl) hintEl.textContent = parsed.error;
-      UI.showToast(parsed.error, 'warning');
+      const now = Date.now();
+      if (now - scanState.lastBadQrToastAt > 2500) {
+        scanState.lastBadQrToastAt = now;
+        UI.showToast(parsed.error, 'warning');
+      }
       return false;
     }
 
@@ -508,7 +523,6 @@
     const orderRef = Upi.generateOrderRef();
 
     const plugin = Upi.getNativeUpiPlugin();
-    const useSchemePrefix = !plugin && selectedApp && selectedApp.schemePrefix ? selectedApp.schemePrefix : 'upi://pay';
 
     const built = Upi.buildPaymentUri({
       merchantUpiId: scanState.currentQr.merchantUpiId,
@@ -517,7 +531,7 @@
       orderRef,
       note: note || scanState.currentQr.note || `Payment to ${scanState.currentQr.merchantName}`,
       mcc: scanState.currentQr.mcc,
-      schemePrefix: useSchemePrefix
+      schemePrefix: 'upi://pay'
     });
 
     if (!built.ok) {
@@ -525,6 +539,7 @@
       return;
     }
 
+    const standardUri = built.standardUri || built.uri;
     const intentRecord = {
       orderRef: built.orderRef,
       merchantUpiId: scanState.currentQr.merchantUpiId,
@@ -536,7 +551,7 @@
       source: scanState.currentQr.source || 'Scan & Pay',
       packageName: selectedApp ? selectedApp.packageName : '',
       appName: selectedApp ? selectedApp.appName : 'UPI App',
-      upiUri: built.uri,
+      upiUri: standardUri,
       status: 'LAUNCHED',
       launchedAt: new Date().toISOString()
     };
@@ -549,14 +564,22 @@
 
     document.getElementById('verifyingOrderRef').textContent = intentRecord.orderRef;
     document.getElementById('verifyingAmount').textContent = UI.formatMoney(intentRecord.amount);
-    document.getElementById('verifyingTitle').textContent = `Authorizing in ${intentRecord.appName}`;
-    document.getElementById('verifyingSub').textContent = 'Complete your UPI PIN securely inside the payment app. Hasatz will verify your payment upon return.';
-    setModalStep('verifying');
+
+    const spinnerEl = document.getElementById('verifyingSpinner');
+    const qrWrapEl = document.getElementById('payQrRenderWrap');
+    const qrBoxEl = document.getElementById('payQrSvgBox');
+    const directLinkEl = document.getElementById('directUpiLaunchLink');
 
     if (plugin) {
+      if (spinnerEl) spinnerEl.classList.remove('is-hidden');
+      if (qrWrapEl) qrWrapEl.classList.add('is-hidden');
+      document.getElementById('verifyingTitle').textContent = `Authorizing in ${intentRecord.appName}`;
+      document.getElementById('verifyingSub').textContent = 'Complete your UPI PIN securely inside the payment app. Hasatz will verify your payment upon return.';
+      setModalStep('verifying');
+
       try {
         const nativeRes = await plugin.launchUpiIntent({
-          upiUri: built.uri,
+          upiUri: standardUri,
           packageName: intentRecord.packageName,
           appOrderId: intentRecord.orderRef
         });
@@ -572,12 +595,37 @@
       return;
     }
 
-    // Mobile PWA / Web browser fallback deep-link launch
-    armWebReturnWatcher(intentRecord.orderRef);
-    try {
-      global.location.href = built.uri;
-    } catch (_err) {
-      // If deep link is blocked on desktop browser, let user reconcile/confirm on return screen
+    // Web / Desktop / Mobile Browser launch
+    const browserLaunchUrl = Upi.buildBrowserLaunchUrl(standardUri, intentRecord.packageName);
+    const ua = (global.navigator && global.navigator.userAgent) || '';
+    const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(ua);
+
+    if (directLinkEl) {
+      directLinkEl.setAttribute('href', browserLaunchUrl);
+    }
+    if (qrBoxEl && qrWrapEl) {
+      const svgMarkup = Upi.renderPaymentQrSvg(standardUri);
+      qrBoxEl.innerHTML = svgMarkup || '';
+      qrWrapEl.classList.toggle('is-hidden', !svgMarkup);
+    }
+
+    if (isMobileBrowser) {
+      if (spinnerEl) spinnerEl.classList.remove('is-hidden');
+      document.getElementById('verifyingTitle').textContent = `Opening ${intentRecord.appName}...`;
+      document.getElementById('verifyingSub').textContent = 'If your UPI app did not open automatically, tap "Open UPI App" or scan the QR below.';
+      setModalStep('verifying');
+      armWebReturnWatcher(intentRecord.orderRef);
+      try {
+        global.location.href = browserLaunchUrl;
+      } catch (_err) {
+        // Fallback link and QR stay visible on screen
+      }
+    } else {
+      // Desktop browser: show scannable QR code immediately so user can pay from any phone UPI app
+      if (spinnerEl) spinnerEl.classList.add('is-hidden');
+      document.getElementById('verifyingTitle').textContent = `Scan QR to Pay ${UI.formatMoney(intentRecord.amount)}`;
+      document.getElementById('verifyingSub').textContent = `Pay ${intentRecord.merchantName} (${intentRecord.merchantUpiId}) using your phone's UPI app, then click Payment Completed.`;
+      setModalStep('verifying');
     }
   }
 
@@ -597,7 +645,7 @@
     };
 
     const onFocus = () => {
-      if (scanState.activeIntent && scanState.activeIntent.orderRef === orderRef && scanState.step === 'verifying') {
+      if (backgrounded && scanState.activeIntent && scanState.activeIntent.orderRef === orderRef && scanState.step === 'verifying') {
         clearWebReturnWatcher();
         processReturnFromUpi({ appOrderId: orderRef });
       }
@@ -610,14 +658,6 @@
       document.removeEventListener('visibilitychange', onReturn);
       global.removeEventListener('focus', onFocus);
     };
-
-    // Fallback timeout on desktop browsers where deep link never blurs the window
-    scanState.webReturnTimer = setTimeout(() => {
-      if (scanState.activeIntent && scanState.activeIntent.orderRef === orderRef && scanState.step === 'verifying') {
-        clearWebReturnWatcher();
-        processReturnFromUpi({ appOrderId: orderRef });
-      }
-    }, 3500);
   }
 
   function clearWebReturnWatcher() {
@@ -1112,6 +1152,23 @@
       manualCheckBtn.addEventListener('click', () => {
         if (scanState.activeIntent) {
           processReturnFromUpi({ appOrderId: scanState.activeIntent.orderRef });
+        }
+      });
+    }
+
+    const copyLinkBtn = document.getElementById('copyUpiLinkBtn');
+    if (copyLinkBtn) {
+      copyLinkBtn.addEventListener('click', async () => {
+        if (!scanState.activeIntent || !scanState.activeIntent.upiUri) return;
+        try {
+          if (global.navigator && global.navigator.clipboard && global.navigator.clipboard.writeText) {
+            await global.navigator.clipboard.writeText(scanState.activeIntent.upiUri);
+            UI.showToast('UPI payment link copied', 'success');
+          } else {
+            UI.showToast(scanState.activeIntent.upiUri, 'info');
+          }
+        } catch (_err) {
+          UI.showToast('Copy failed — scan the QR code above', 'warning');
         }
       });
     }

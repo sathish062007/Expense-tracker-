@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hasatz-expense-v3';
+const CACHE_NAME = 'hasatz-expense-v4';
 
 const PRECACHE_ASSETS = [
   './',
@@ -10,6 +10,7 @@ const PRECACHE_ASSETS = [
   './js/constants.js',
   './js/storage.js',
   './js/vendor/jsqr.js',
+  './js/vendor/qrcode.js',
   './js/upi.js',
   './js/upi-verifier.js',
   './js/charts.js',

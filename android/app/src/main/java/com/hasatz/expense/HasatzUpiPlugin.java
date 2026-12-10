@@ -5,15 +5,16 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
+import android.provider.ContactsContract;
 import android.provider.Settings;
 import android.util.Base64;
 
@@ -40,7 +41,8 @@ import java.util.Set;
 @CapacitorPlugin(
     name = "HasatzUpi",
     permissions = {
-        @Permission(alias = "camera", strings = { Manifest.permission.CAMERA })
+        @Permission(alias = "camera", strings = { Manifest.permission.CAMERA }),
+        @Permission(alias = "contacts", strings = { Manifest.permission.READ_CONTACTS })
     }
 )
 public class HasatzUpiPlugin extends Plugin {
@@ -97,6 +99,96 @@ public class HasatzUpiPlugin extends Plugin {
         ret.put("state", state.toString().toLowerCase(Locale.ROOT));
         ret.put("granted", state == PermissionState.GRANTED);
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void checkContactsPermission(PluginCall call) {
+        PermissionState state = getPermissionState("contacts");
+        JSObject ret = new JSObject();
+        ret.put("state", state.toString().toLowerCase(Locale.ROOT));
+        ret.put("granted", state == PermissionState.GRANTED);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void requestContactsPermission(PluginCall call) {
+        if (getPermissionState("contacts") == PermissionState.GRANTED) {
+            JSObject ret = new JSObject();
+            ret.put("state", "granted");
+            ret.put("granted", true);
+            call.resolve(ret);
+            return;
+        }
+        requestPermissionForAlias("contacts", call, "handleContactsPermissionResult");
+    }
+
+    @PermissionCallback
+    private void handleContactsPermissionResult(PluginCall call) {
+        PermissionState state = getPermissionState("contacts");
+        JSObject ret = new JSObject();
+        ret.put("state", state.toString().toLowerCase(Locale.ROOT));
+        ret.put("granted", state == PermissionState.GRANTED);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void getDeviceContacts(PluginCall call) {
+        if (getPermissionState("contacts") != PermissionState.GRANTED) {
+            call.reject("READ_CONTACTS permission is not granted.");
+            return;
+        }
+
+        int limit = Math.min(500, Math.max(10, call.getInt("limit", 250)));
+        String[] projection = new String[] {
+            ContactsContract.CommonDataKinds.Phone.CONTACT_ID,
+            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY,
+            ContactsContract.CommonDataKinds.Phone.NUMBER
+        };
+        String sortOrder = ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY + " ASC";
+
+        JSArray contacts = new JSArray();
+        Set<String> seenKeys = new HashSet<>();
+
+        try (Cursor cursor = getContext().getContentResolver().query(
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            projection,
+            null,
+            null,
+            sortOrder
+        )) {
+            if (cursor != null) {
+                int idIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.CONTACT_ID);
+                int nameIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME_PRIMARY);
+                int numIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER);
+
+                while (cursor.moveToNext() && contacts.length() < limit) {
+                    String contactId = idIdx >= 0 ? cursor.getString(idIdx) : "";
+                    String name = nameIdx >= 0 ? cursor.getString(nameIdx) : "";
+                    String rawPhone = numIdx >= 0 ? cursor.getString(numIdx) : "";
+                    if (name == null) name = "";
+                    if (rawPhone == null) rawPhone = "";
+                    name = name.trim();
+                    String digits = rawPhone.replaceAll("[^0-9+]", "");
+                    if (name.isEmpty() || digits.length() < 7) continue;
+
+                    String dedupKey = name.toLowerCase(Locale.ROOT) + "|" + digits;
+                    if (seenKeys.contains(dedupKey)) continue;
+                    seenKeys.add(dedupKey);
+
+                    JSObject obj = new JSObject();
+                    obj.put("id", contactId != null ? contactId : digits);
+                    obj.put("name", name);
+                    obj.put("phone", rawPhone.trim());
+                    contacts.put(obj);
+                }
+            }
+            JSObject ret = new JSObject();
+            ret.put("contacts", contacts);
+            ret.put("count", contacts.length());
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Unable to query device contacts: " + e.getMessage(), e);
+        }
     }
 
     @PluginMethod

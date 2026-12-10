@@ -12,6 +12,7 @@
     POPUP_THEME: 'hasatz_expense_v2_popup_theme',
     USER_DATA_PREFIX: 'hasatz_expense_v2_data_',
     CONTACTS_PREFIX: 'hasatz_expense_v2_contacts_',
+    DEVICE_CONTACTS_PREFIX: 'hasatz_expense_v2_device_contacts_',
     UPI_INTENTS_PREFIX: 'hasatz_expense_v2_upi_intents_',
     UPI_ACTIVE_INTENT_PREFIX: 'hasatz_expense_v2_upi_active_'
   };
@@ -481,6 +482,19 @@
     if (touched) saveUserContacts(email, next);
   }
 
+  function loadDeviceContactsCache(email) {
+    if (!email || typeof localStorage === 'undefined') return [];
+    const parsed = safeParse(localStorage.getItem(`${KEYS.DEVICE_CONTACTS_PREFIX}${normalizeEmail(email)}`), []);
+    return Array.isArray(parsed) ? parsed : [];
+  }
+
+  function saveDeviceContactsCache(email, list) {
+    if (!email || typeof localStorage === 'undefined') return [];
+    const safe = Array.isArray(list) ? list.slice(0, 500) : [];
+    localStorage.setItem(`${KEYS.DEVICE_CONTACTS_PREFIX}${normalizeEmail(email)}`, JSON.stringify(safe));
+    return safe;
+  }
+
   function escapeCsvCell(value) {
     const str = String(value === null || value === undefined ? '' : value);
     if (/[",\r\n]/.test(str)) {
@@ -551,6 +565,8 @@
     upsertUserContact,
     deleteUserContact,
     markContactPaid,
+    loadDeviceContactsCache,
+    saveDeviceContactsCache,
     saveActiveUpiIntent,
     getActiveUpiIntent,
     clearActiveUpiIntent,

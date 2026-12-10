@@ -50,6 +50,25 @@ async function test(name, fn) {
     assert.strictEqual(res.data.suggestedCategory, 'Food');
   });
 
+  await test('accepts static merchant UPI QRs with am=0 or am=0.00 as open amount', () => {
+    const qrZero = 'upi://pay?pa=store@paytm&pn=Kirana%20Mart&am=0.00&cu=INR';
+    const res = Upi.parseAndValidateUpiQr(qrZero);
+    assert.strictEqual(res.ok, true);
+    assert.strictEqual(res.data.qrAmount, null);
+    assert.strictEqual(res.data.merchantName, 'Kirana Mart');
+
+    const androidUrl = Upi.buildBrowserLaunchUrl(
+      'upi://pay?pa=store@paytm&pn=Kirana&am=50.00&cu=INR',
+      'com.google.android.apps.nbu.paisa.user',
+      'Mozilla/5.0 (Linux; Android 14)'
+    );
+    assert.ok(androidUrl.startsWith('intent://pay?'));
+    assert.ok(androidUrl.includes('package=com.google.android.apps.nbu.paisa.user'));
+
+    const svg = Upi.renderPaymentQrSvg('upi://pay?pa=store@paytm&pn=Kirana&am=50.00&cu=INR');
+    assert.ok(svg.includes('<svg'));
+  });
+
   await test('rejects phishing http/https/javascript URLs and invalid VPAs', () => {
     assert.strictEqual(Upi.parseAndValidateUpiQr('https://evil.example/pay').ok, false);
     assert.strictEqual(Upi.parseAndValidateUpiQr('javascript:alert(1)').ok, false);
@@ -304,6 +323,34 @@ async function test(name, fn) {
     assert.strictEqual(Store.savePopupTheme('sapphire'), 'sapphire');
     assert.strictEqual(Store.loadPopupTheme(), 'sapphire');
     assert.strictEqual(Store.savePopupTheme('invalid-theme'), 'auto');
+  });
+
+  await test('parses .vcf mobile contact exports and normalizes 10-digit Indian phone numbers', () => {
+    const vcf = [
+      'BEGIN:VCARD',
+      'FN:Ananya Verma',
+      'TEL;TYPE=CELL:+91 98765-43210',
+      'END:VCARD',
+      'BEGIN:VCARD',
+      'N:Kumar;Vikram;;;',
+      'TEL:+919123456789',
+      'END:VCARD',
+      'BEGIN:VCARD',
+      'FN:Ananya Verma',
+      'TEL:9876543210',
+      'END:VCARD'
+    ].join('\n');
+
+    const parsed = Upi.parseVcardContacts(vcf);
+    assert.strictEqual(parsed.length, 2);
+    assert.strictEqual(parsed[0].name, 'Ananya Verma');
+    assert.strictEqual(parsed[0].digits10, '9876543210');
+    assert.strictEqual(parsed[1].name, 'Kumar Vikram');
+    assert.strictEqual(parsed[1].digits10, '9123456789');
+
+    const cached = Store.saveDeviceContactsCache('contacts@hasatz.in', parsed);
+    assert.strictEqual(cached.length, 2);
+    assert.strictEqual(Store.loadDeviceContactsCache('contacts@hasatz.in').length, 2);
   });
 
   // 7. Live Verification Backend Server Integration Test

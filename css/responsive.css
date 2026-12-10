@@ -113,6 +113,61 @@
     font-size: 1.85rem;
   }
 
+  .wallet-cta-duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .wallet-cta-duo .scan-pay-hero-btn,
+  .send-contact-hero-btn {
+    padding: 8px 9px;
+    border-radius: 12px;
+    justify-content: center;
+  }
+
+  .scan-pay-hero-left {
+    gap: 7px;
+  }
+
+  .scan-pay-hero-icon,
+  .send-contact-hero-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+
+  .scan-pay-hero-icon svg,
+  .send-contact-hero-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .scan-pay-hero-copy strong {
+    font-size: 0.78rem;
+  }
+
+  .scan-pay-hero-copy small,
+  .scan-pay-hero-arrow,
+  .send-contact-hero-arrow {
+    display: none;
+  }
+
+  .contacts-quick-card {
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  .quick-contacts-row {
+    gap: 10px;
+  }
+
+  .quick-contact-avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 0.82rem;
+  }
+
   .wallet-action-tiles {
     gap: 8px;
   }
@@ -376,7 +431,17 @@
   }
 
   .wallet-cta-duo {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .wallet-cta-duo .scan-pay-hero-btn,
+  .send-contact-hero-btn {
+    padding: 7px 7px;
+  }
+
+  .scan-pay-hero-copy strong {
+    font-size: 0.74rem;
   }
 
   .contacts-toolbar {

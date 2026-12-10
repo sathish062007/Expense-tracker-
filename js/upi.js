@@ -200,13 +200,14 @@
     let qrAmount = null;
     if (rawAmountStr !== '') {
       const parsedAmt = Number(rawAmountStr);
-      if (!Number.isFinite(parsedAmt) || parsedAmt <= 0) {
+      if (!Number.isFinite(parsedAmt) || parsedAmt < 0) {
         return { ok: false, error: 'Invalid embedded payment amount in UPI QR code.' };
       }
       if (parsedAmt > maxAmt) {
         return { ok: false, error: `QR amount ₹${parsedAmt} exceeds single UPI limit of ₹${maxAmt.toLocaleString('en-IN')}.` };
       }
-      qrAmount = Math.round(parsedAmt * 100) / 100;
+      // Standard Indian merchant static QRs often embed am=0 or am=0.00 to let the payer enter the amount
+      qrAmount = parsedAmt > 0 ? Math.round(parsedAmt * 100) / 100 : null;
     }
 
     const rawMinAmtStr = (params.get('mam') || '').trim();
@@ -359,9 +360,37 @@
     return {
       ok: true,
       uri: `${prefix}?${search.toString()}`,
+      standardUri: `upi://pay?${search.toString()}`,
       orderRef: cleanRef,
       amount: amtCheck.amount
     };
+  }
+
+  function buildBrowserLaunchUrl(standardUpiUri, packageName, userAgentStr) {
+    const uri = String(standardUpiUri || '').trim();
+    if (!/^upi:\/\/pay\?/i.test(uri)) return uri;
+    const ua = String(userAgentStr || (global.navigator && global.navigator.userAgent) || '');
+    const isAndroid = /Android/i.test(ua);
+    if (isAndroid && packageName) {
+      const query = uri.slice(uri.indexOf('?') + 1);
+      return `intent://pay?${query}#Intent;scheme=upi;package=${encodeURIComponent(packageName)};end`;
+    }
+    return uri;
+  }
+
+  function renderPaymentQrSvg(upiUri) {
+    const qrGen = global.qrcode || (typeof require === 'function' ? (() => {
+      try { return require('./vendor/qrcode'); } catch (_e) { return null; }
+    })() : null);
+    if (typeof qrGen !== 'function' || !upiUri) return '';
+    try {
+      const qr = qrGen(0, 'M');
+      qr.addData(upiUri);
+      qr.make();
+      return qr.createSvgTag({ cellSize: 5, margin: 2, scalable: true });
+    } catch (_err) {
+      return '';
+    }
   }
 
   function parseNpciKeyValueResponse(rawStr) {
@@ -492,6 +521,106 @@
     return code && code.data ? code.data : null;
   }
 
+  /* ------------------------------------------------------------------------
+     Mobile Contacts Auto-Detection (Android Native, Web Contact Picker & vCard)
+     ------------------------------------------------------------------------ */
+  function normalizeIndianPhone(rawPhone) {
+    const cleaned = String(rawPhone || '').trim();
+    const digitsOnly = cleaned.replace(/\D/g, '');
+    const digits10 = digitsOnly.length >= 10 ? digitsOnly.slice(-10) : '';
+    return {
+      raw: cleaned,
+      digits10
+    };
+  }
+
+  function parseVcardContacts(vcfText) {
+    if (typeof vcfText !== 'string' || !vcfText.trim()) return [];
+    const unfolded = vcfText.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '');
+    const blocks = unfolded.split(/END:VCARD/i);
+    const results = [];
+    const seen = new Set();
+
+    for (const block of blocks) {
+      if (!/BEGIN:VCARD/i.test(block)) continue;
+      const lines = block.split(/\r?\n/);
+      let name = '';
+      const phones = [];
+
+      for (const line of lines) {
+        if (/^FN[:;]/i.test(line)) {
+          const idx = line.indexOf(':');
+          if (idx !== -1) name = sanitizeDisplayText(line.slice(idx + 1), 60);
+        } else if (!name && /^N[:;]/i.test(line)) {
+          const idx = line.indexOf(':');
+          if (idx !== -1) {
+            name = sanitizeDisplayText(line.slice(idx + 1).replace(/;/g, ' '), 60);
+          }
+        } else if (/^TEL([:;]|$)/i.test(line)) {
+          const idx = line.indexOf(':');
+          if (idx !== -1) {
+            const p = line.slice(idx + 1).trim();
+            if (p) phones.push(p);
+          }
+        }
+      }
+
+      if (!name || phones.length === 0) continue;
+      for (const rawPhone of phones) {
+        const norm = normalizeIndianPhone(rawPhone);
+        const key = `${name.toLowerCase()}|${norm.digits10 || norm.raw}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        results.push({
+          id: `dev_${norm.digits10 || results.length}_${Math.random().toString(36).slice(2, 6)}`,
+          name,
+          phone: norm.raw,
+          digits10: norm.digits10
+        });
+      }
+    }
+
+    return results.sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async function fetchNativeDeviceContacts(requestPermissionIfNeeded) {
+    const plugin = getNativeUpiPlugin();
+    if (!plugin || typeof plugin.checkContactsPermission !== 'function') {
+      return { native: false, granted: false, contacts: [] };
+    }
+
+    try {
+      let perm = await plugin.checkContactsPermission();
+      if ((!perm || !perm.granted) && requestPermissionIfNeeded && typeof plugin.requestContactsPermission === 'function') {
+        perm = await plugin.requestContactsPermission();
+      }
+      if (!perm || !perm.granted) {
+        return { native: true, granted: false, state: (perm && perm.state) || 'prompt', contacts: [] };
+      }
+
+      const res = await plugin.getDeviceContacts({ limit: 300 });
+      const rawList = Array.isArray(res && res.contacts) ? res.contacts : [];
+      const contacts = rawList.map((c, idx) => {
+        const norm = normalizeIndianPhone(c.phone);
+        return {
+          id: String(c.id || `android_${idx}`),
+          name: sanitizeDisplayText(c.name, 60),
+          phone: norm.raw,
+          digits10: norm.digits10
+        };
+      }).filter((c) => c.name && c.phone);
+
+      return { native: true, granted: true, state: 'granted', contacts };
+    } catch (err) {
+      return {
+        native: true,
+        granted: false,
+        error: err && err.message ? err.message : 'Unable to read phone contacts.',
+        contacts: []
+      };
+    }
+  }
+
   const exported = {
     isValidUpiId,
     sanitizeDisplayText,
@@ -502,11 +631,16 @@
     validatePaymentAmount,
     generateOrderRef,
     buildPaymentUri,
+    buildBrowserLaunchUrl,
+    renderPaymentQrSvg,
     parseNpciKeyValueResponse,
     parseUpiActivityResponse,
     getNativeUpiPlugin,
     queryInstalledUpiApps,
-    decodeQrFromImageData
+    decodeQrFromImageData,
+    normalizeIndianPhone,
+    parseVcardContacts,
+    fetchNativeDeviceContacts
   };
 
   global.HasatzUpi = exported;

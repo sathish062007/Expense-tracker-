@@ -121,7 +121,11 @@
       global.HasatzScanPay.onUserUnlocked();
     }
     if (global.HasatzContacts) {
-      global.HasatzContacts.render();
+      if (typeof global.HasatzContacts.onUserUnlocked === 'function') {
+        global.HasatzContacts.onUserUnlocked();
+      } else {
+        global.HasatzContacts.render();
+      }
     }
   }
 

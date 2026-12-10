@@ -157,11 +157,19 @@
     },
     KNOWN_UPI_APPS: [
       {
+        id: 'any',
+        packageName: '',
+        appName: 'Any UPI App',
+        shortCode: 'UPI',
+        schemePrefix: 'upi://pay',
+        accent: '#064e3b'
+      },
+      {
         id: 'gpay',
         packageName: 'com.google.android.apps.nbu.paisa.user',
         appName: 'Google Pay',
         shortCode: 'GPay',
-        schemePrefix: 'tez://upi/pay',
+        schemePrefix: 'upi://pay',
         accent: '#1a73e8'
       },
       {
@@ -169,7 +177,7 @@
         packageName: 'com.phonepe.app',
         appName: 'PhonePe',
         shortCode: 'PhonePe',
-        schemePrefix: 'phonepe://pay',
+        schemePrefix: 'upi://pay',
         accent: '#5f259f'
       },
       {
@@ -177,7 +185,7 @@
         packageName: 'net.one97.paytm',
         appName: 'Paytm',
         shortCode: 'Paytm',
-        schemePrefix: 'paytmmp://pay',
+        schemePrefix: 'upi://pay',
         accent: '#00baf2'
       },
       {
