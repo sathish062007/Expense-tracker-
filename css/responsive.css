@@ -374,4 +374,13 @@
   .pay-success-actions .btn {
     width: 100%;
   }
+
+  .wallet-cta-duo {
+    grid-template-columns: 1fr;
+  }
+
+  .contacts-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

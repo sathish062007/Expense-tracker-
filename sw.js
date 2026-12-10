@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hasatz-expense-v2';
+const CACHE_NAME = 'hasatz-expense-v3';
 
 const PRECACHE_ASSETS = [
   './',
@@ -15,6 +15,7 @@ const PRECACHE_ASSETS = [
   './js/charts.js',
   './js/ui.js',
   './js/scan-pay.js',
+  './js/contacts.js',
   './js/app.js',
   './assets/logo.jpg',
   './assets/icons/icon-192.png',

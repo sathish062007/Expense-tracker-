@@ -123,15 +123,16 @@
   }
 
   function getUpiStatusBadgeHTML(tx) {
-    if (!tx || tx.source !== 'Scan & Pay') return '';
+    if (!tx || (tx.source !== 'Scan & Pay' && tx.source !== 'Send to Contact')) return '';
+    const prefix = tx.source === 'Send to Contact' ? 'Contact Pay' : 'Scan &amp; Pay';
     const status = tx.paymentStatus || 'USER_REPORTED_PAID';
     if (status === 'VERIFIED') {
-      return '<span class="upi-tx-badge verified">Scan &amp; Pay &bull; Verified</span>';
+      return `<span class="upi-tx-badge verified">${prefix} &bull; Verified</span>`;
     }
     if (status === 'INTENT_CONFIRMED') {
-      return '<span class="upi-tx-badge intent">Scan &amp; Pay &bull; UPI Confirmed</span>';
+      return `<span class="upi-tx-badge intent">${prefix} &bull; UPI Confirmed</span>`;
     }
-    return '<span class="upi-tx-badge unverified">Scan &amp; Pay &bull; Unverified</span>';
+    return `<span class="upi-tx-badge unverified">${prefix} &bull; Unverified</span>`;
   }
 
   function formatDateTimeDisplay(isoStr, fallbackDate) {

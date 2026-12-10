@@ -533,6 +533,7 @@
       category,
       note: note || scanState.currentQr.note || '',
       mcc: scanState.currentQr.mcc || '',
+      source: scanState.currentQr.source || 'Scan & Pay',
       packageName: selectedApp ? selectedApp.packageName : '',
       appName: selectedApp ? selectedApp.appName : 'UPI App',
       upiUri: built.uri,
@@ -688,6 +689,7 @@
       approvalRefNo: verification.approvalRefNo || '',
       paymentStatus: verification.paymentStatus,
       verificationSource: verification.verificationSource,
+      source: intent.source || 'Scan & Pay',
       mcc: intent.mcc,
       notes: intent.note ? `${intent.note} (${intent.merchantUpiId})` : `UPI: ${intent.merchantUpiId}`
     });
@@ -698,6 +700,10 @@
     }
 
     Store.clearActiveUpiIntent(email);
+    Store.markContactPaid(email, intent.merchantUpiId);
+    if (global.HasatzContacts && typeof global.HasatzContacts.render === 'function') {
+      global.HasatzContacts.render();
+    }
     const plugin = Upi.getNativeUpiPlugin();
     if (plugin && typeof plugin.clearPendingLaunchRecovery === 'function') {
       plugin.clearPendingLaunchRecovery().catch(() => {});
@@ -952,6 +958,7 @@
 
     const modal = document.getElementById('scanPayModalBackdrop');
     if (!modal) return;
+    modal.setAttribute('data-popup-kind', 'scan-pay');
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
 
@@ -1187,10 +1194,40 @@
     refreshPendingBanner();
   }
 
+  function startPaymentForRecipient({ merchantName, merchantUpiId, note, category, source }) {
+    const appState = deps && deps.getState();
+    if (!appState || !appState.currentUser) return;
+
+    const payloadRes = Upi.createManualUpiPayload({
+      merchantUpiId,
+      merchantName,
+      note: note || ''
+    });
+    if (!payloadRes.ok) {
+      UI.showToast(payloadRes.error || 'Invalid contact UPI ID', 'error');
+      return;
+    }
+
+    payloadRes.data.source = source || 'Send to Contact';
+    if (category) {
+      payloadRes.data.suggestedCategory = category;
+    }
+
+    bindNativePluginListeners();
+    const modal = document.getElementById('scanPayModalBackdrop');
+    if (modal) {
+      modal.setAttribute('data-popup-kind', 'send-contact');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+    proceedToConfirmStep(payloadRes.data);
+  }
+
   global.HasatzScanPay = {
     init,
     openScanPayModal,
     closeScanPayModal,
+    startPaymentForRecipient,
     onUserUnlocked,
     refreshPendingBanner
   };

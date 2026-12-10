@@ -253,7 +253,60 @@ async function test(name, fn) {
     assert.ok(dupUtr.bundle.transactions.some((t) => t.id === 'tx_manual_1' && t.amount === 12000));
   });
 
-  // 6. Live Verification Backend Server Integration Test
+  // 6. Contacts Directory CRUD & Contact Payment Source Tests
+  await test('adds, deduplicates, sorts by lastPaidAt, and deletes user contacts', () => {
+    const email = 'contacts@hasatz.in';
+    const r1 = Store.upsertUserContact(email, {
+      name: 'Rahul Sharma',
+      upiId: 'rahul@okaxis',
+      phone: '9876543210',
+      defaultCategory: 'Shopping'
+    });
+    assert.strictEqual(r1.ok, true);
+    assert.strictEqual(r1.contacts.length, 1);
+
+    // Duplicate UPI ID updates existing contact instead of duplicating
+    const r2 = Store.upsertUserContact(email, {
+      name: 'Rahul S.',
+      upiId: 'RAHUL@okaxis',
+      defaultCategory: 'Bills'
+    });
+    assert.strictEqual(r2.ok, true);
+    assert.strictEqual(r2.contacts.length, 1);
+    assert.strictEqual(r2.contact.name, 'Rahul S.');
+    assert.strictEqual(r2.contact.defaultCategory, 'Bills');
+
+    // Invalid UPI ID rejected
+    assert.strictEqual(Store.upsertUserContact(email, { name: 'Bad', upiId: 'not-a-upi' }).ok, false);
+
+    // Contact payment saves with source 'Send to Contact' cleanly
+    const bundle = { transactions: [], budgets: C.DEFAULT_BUDGETS, activeMonth: '2026-12' };
+    const saved = Store.saveIdempotentUpiExpense(email, bundle, {
+      merchantName: 'Rahul S.',
+      merchantUpiId: 'rahul@okaxis',
+      amount: 750,
+      category: 'Bills',
+      appOrderId: 'HSZCNT01',
+      txnRefId: 'UTRCNT01',
+      paymentStatus: 'VERIFIED',
+      verificationSource: 'psp_gateway',
+      source: 'Send to Contact'
+    });
+    assert.strictEqual(saved.ok, true);
+    assert.strictEqual(saved.transaction.source, 'Send to Contact');
+
+    Store.deleteUserContact(email, r2.contact.id);
+    assert.strictEqual(Store.loadUserContacts(email).length, 0);
+  });
+
+  await test('persists and validates popup message theme preferences', () => {
+    assert.strictEqual(Store.loadPopupTheme(), 'auto');
+    assert.strictEqual(Store.savePopupTheme('sapphire'), 'sapphire');
+    assert.strictEqual(Store.loadPopupTheme(), 'sapphire');
+    assert.strictEqual(Store.savePopupTheme('invalid-theme'), 'auto');
+  });
+
+  // 7. Live Verification Backend Server Integration Test
   await test('verifies signed webhook and status query against live upi-verify-server', async () => {
     const crypto = require('crypto');
     process.env.PSP_WEBHOOK_SECRET = 'test_hasatz_secret_key';

@@ -120,6 +120,9 @@
     if (global.HasatzScanPay) {
       global.HasatzScanPay.onUserUnlocked();
     }
+    if (global.HasatzContacts) {
+      global.HasatzContacts.render();
+    }
   }
 
   function lockAppToAuth() {
@@ -420,6 +423,13 @@
     if (themeSelect) themeSelect.value = theme;
   }
 
+  function applyPopupTheme(popupTheme) {
+    const clean = Store.savePopupTheme ? Store.savePopupTheme(popupTheme || 'auto') : (popupTheme || 'auto');
+    document.documentElement.setAttribute('data-popup-theme', clean);
+    const select = document.getElementById('settingPopupThemeSelect');
+    if (select) select.value = clean;
+  }
+
   function toggleTheme() {
     const next = state.theme === 'dark' ? 'light' : 'dark';
     Store.saveTheme(next);
@@ -537,6 +547,10 @@
 
   function setModalType(type, selectedCategory) {
     state.modalType = type;
+    const txBackdrop = document.getElementById('txModalBackdrop');
+    if (txBackdrop) {
+      txBackdrop.setAttribute('data-popup-kind', type === 'income' ? 'tx-income' : 'tx-expense');
+    }
     document.querySelectorAll('.type-toggle-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.getAttribute('data-type') === type);
     });
@@ -1070,6 +1084,23 @@
       if (state.currentUser) renderAll();
     });
 
+    const popupThemeSelect = document.getElementById('settingPopupThemeSelect');
+    if (popupThemeSelect) {
+      popupThemeSelect.addEventListener('change', (e) => {
+        applyPopupTheme(e.target.value);
+        const label = e.target.options[e.target.selectedIndex] ? e.target.options[e.target.selectedIndex].text : e.target.value;
+        UI.showToast(`Popup theme: ${label}`, 'info');
+      });
+    }
+
+    const previewPopupBtn = document.getElementById('previewPopupThemeBtn');
+    if (previewPopupBtn) {
+      previewPopupBtn.addEventListener('click', () => {
+        UI.showToast('Sample verified popup notification', 'success');
+        setTimeout(() => UI.showToast('Sample alert / warning popup theme', 'warning'), 240);
+      });
+    }
+
     // Open Add Transaction Modal buttons
     document.querySelectorAll('[data-open-tx-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1284,6 +1315,9 @@
         if (global.HasatzScanPay) {
           global.HasatzScanPay.closeScanPayModal();
         }
+        if (global.HasatzContacts) {
+          global.HasatzContacts.closeContactsModal();
+        }
       }
     });
 
@@ -1421,6 +1455,7 @@
 
   function init() {
     applyTheme(Store.loadTheme());
+    applyPopupTheme(Store.loadPopupTheme());
     renderModalStaticControls();
     populateHistoryFilters();
     setAuthMode('signin');
@@ -1436,6 +1471,11 @@
         },
         renderAll,
         switchView
+      });
+    }
+    if (global.HasatzContacts) {
+      global.HasatzContacts.init({
+        getState: () => state
       });
     }
     updateInstallAppUI();

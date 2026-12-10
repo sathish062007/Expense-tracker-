@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-popup-theme="auto">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -187,20 +187,37 @@
               <div id="walletHeroBalance" class="wallet-hero-amount">₹0.00</div>
               <div id="walletHeroUpdated" class="wallet-hero-updated">Tap Set Budget to add monthly limit</div>
 
-              <button type="button" id="openScanPayBtn" class="scan-pay-hero-btn">
-                <span class="scan-pay-hero-left">
-                  <span class="scan-pay-hero-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><rect x="7.5" y="7.5" width="3.5" height="3.5" rx="0.6" fill="currentColor" fill-opacity="0.22"/><rect x="13" y="7.5" width="3.5" height="3.5" rx="0.6"/><rect x="7.5" y="13" width="3.5" height="3.5" rx="0.6"/><path d="M13 13h3.5v3.5H13"/></svg>
+              <div class="wallet-cta-duo">
+                <button type="button" id="openScanPayBtn" class="scan-pay-hero-btn">
+                  <span class="scan-pay-hero-left">
+                    <span class="scan-pay-hero-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><rect x="7.5" y="7.5" width="3.5" height="3.5" rx="0.6" fill="currentColor" fill-opacity="0.22"/><rect x="13" y="7.5" width="3.5" height="3.5" rx="0.6"/><rect x="7.5" y="13" width="3.5" height="3.5" rx="0.6"/><path d="M13 13h3.5v3.5H13"/></svg>
+                    </span>
+                    <span class="scan-pay-hero-copy">
+                      <strong>Scan &amp; Pay</strong>
+                      <small>Scan UPI QR</small>
+                    </span>
                   </span>
-                  <span class="scan-pay-hero-copy">
-                    <strong>Scan &amp; Pay</strong>
-                    <small>Scan UPI QR &amp; auto-record ₹ expense</small>
+                  <span class="scan-pay-hero-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                   </span>
-                </span>
-                <span class="scan-pay-hero-arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </span>
-              </button>
+                </button>
+
+                <button type="button" id="openSendContactBtn" class="send-contact-hero-btn">
+                  <span class="scan-pay-hero-left">
+                    <span class="send-contact-hero-icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 11h5M18.5 8.5l2.5 2.5-2.5 2.5"/></svg>
+                    </span>
+                    <span class="scan-pay-hero-copy">
+                      <strong>Pay Contacts</strong>
+                      <small>Send to members</small>
+                    </span>
+                  </span>
+                  <span class="send-contact-hero-arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  </span>
+                </button>
+              </div>
 
               <div class="wallet-action-tiles">
                 <button type="button" class="wallet-tile-btn" data-open-tx-modal data-default-type="expense">
@@ -241,6 +258,17 @@
             </div>
             <button type="button" id="reconcilePendingBannerBtn" class="btn btn-primary btn-sm">Confirm Status</button>
           </div>
+
+          <section id="contactsQuickSection" class="card contacts-quick-card" aria-label="Send Money to Contact Members">
+            <div class="contacts-quick-head">
+              <div>
+                <h3 class="card-title">Send Money to Contacts</h3>
+                <p class="card-subtitle">1-tap UPI transfer to saved family, friends &amp; shop members</p>
+              </div>
+              <button type="button" id="manageContactsBtn" class="btn btn-secondary btn-sm">All Contacts</button>
+            </div>
+            <div id="quickContactsRow" class="quick-contacts-row"></div>
+          </section>
 
           <div class="kpi-grid">
             <article class="kpi-card income">
@@ -694,6 +722,24 @@
                 </select>
               </div>
 
+              <div class="setting-row">
+                <div class="setting-info">
+                  <h4>Popup Message Theme</h4>
+                  <p>Use distinct themes per popup or apply one signature palette across all popups &amp; toasts</p>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <select id="settingPopupThemeSelect" class="select-control" style="width:185px;">
+                    <option value="auto">Multi-Theme (Distinct)</option>
+                    <option value="emerald">Corporate Emerald</option>
+                    <option value="sapphire">Royal Sapphire</option>
+                    <option value="violet">Velvet Violet</option>
+                    <option value="amber">Sunset Amber</option>
+                    <option value="obsidian">Midnight Obsidian</option>
+                  </select>
+                  <button type="button" id="previewPopupThemeBtn" class="btn btn-secondary btn-sm">Preview</button>
+                </div>
+              </div>
+
               <div class="setting-row" id="installAppSettingRow">
                 <div class="setting-info">
                   <h4>Mobile &amp; Desktop App</h4>
@@ -777,7 +823,7 @@
   <!-- ======================================================================
        Modal: Elite Add / Edit Transaction (Visual Categories + ₹ Input)
        ====================================================================== -->
-  <div id="txModalBackdrop" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+  <div id="txModalBackdrop" class="modal-backdrop" data-popup-kind="tx-expense" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
     <div class="modal-dialog modal-dialog-elite">
       <div class="modal-elite-header">
         <div class="modal-elite-title-wrap">
@@ -857,7 +903,7 @@
   <!-- ======================================================================
        Modal: Elite Interactive Round Profile Photo Cropper & Editor
        ====================================================================== -->
-  <div id="avatarCropModalBackdrop" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="avatarCropTitle">
+  <div id="avatarCropModalBackdrop" class="modal-backdrop" data-popup-kind="avatar-crop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="avatarCropTitle">
     <div class="modal-dialog modal-dialog-sm modal-dialog-elite">
       <div class="modal-elite-header">
         <div class="modal-elite-title-wrap">
@@ -913,7 +959,7 @@
   <!-- ======================================================================
        Modal: Smart Scan & Pay (QR Camera + UPI Intent + Verification + Result)
        ====================================================================== -->
-  <div id="scanPayModalBackdrop" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="scanPayModalTitle">
+  <div id="scanPayModalBackdrop" class="modal-backdrop" data-popup-kind="scan-pay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="scanPayModalTitle">
     <div class="modal-dialog modal-dialog-elite scan-pay-dialog">
       <div class="modal-elite-header">
         <div class="modal-elite-title-wrap">
@@ -1178,8 +1224,69 @@
     </div>
   </div>
 
+  <!-- ======================================================================
+       Modal: Send Money to Contact Members Directory & Add Form
+       ====================================================================== -->
+  <div id="contactsModalBackdrop" class="modal-backdrop" data-popup-kind="contacts-pay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="contactsModalTitle">
+    <div class="modal-dialog modal-dialog-elite">
+      <div class="modal-elite-header">
+        <div class="modal-elite-title-wrap">
+          <div class="modal-elite-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5" fill="currentColor" fill-opacity="0.16"/><path d="M3 19a6 6 0 0 1 12 0"/><path d="M16 11h5M18.5 8.5l2.5 2.5-2.5 2.5"/></svg>
+          </div>
+          <div>
+            <h3 id="contactsModalTitle" class="modal-title">Send Money to Contacts</h3>
+            <p class="modal-elite-sub">Choose a saved contact or add a new member UPI ID</p>
+          </div>
+        </div>
+        <button type="button" id="closeContactsModalBtn" class="modal-close" aria-label="Close contacts modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-elite-body">
+        <div class="contacts-toolbar">
+          <input type="search" id="contactSearchInput" class="input-control" placeholder="Search contact name, UPI ID or phone..." />
+          <button type="button" id="showAddContactFormBtn" class="btn btn-primary btn-sm" style="flex-shrink:0;">+ Add Contact</button>
+        </div>
+
+        <form id="contactMemberForm" class="contact-form-card is-hidden" novalidate>
+          <div class="manual-upi-head">
+            <h4 id="contactFormHeading">Add Contact Member</h4>
+            <button type="button" id="pickDeviceContactBtn" class="btn btn-secondary btn-sm is-hidden">From Phonebook</button>
+          </div>
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="form-group">
+              <label class="form-label" for="contactNameInput">Member Name</label>
+              <input type="text" id="contactNameInput" class="input-control" placeholder="e.g., Rahul Sharma" maxlength="60" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contactUpiInput">Member UPI ID</label>
+              <input type="text" id="contactUpiInput" class="input-control" placeholder="e.g., rahul@okaxis" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contactPhoneInput">Phone (Optional)</label>
+              <input type="tel" id="contactPhoneInput" class="input-control" placeholder="+91 98XXXXXXXX" maxlength="20" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contactCategorySelect">Default Category</label>
+              <select id="contactCategorySelect" class="select-control"></select>
+            </div>
+          </div>
+          <div id="contactFormError" class="form-error" role="alert"></div>
+          <div class="modal-footer" style="margin-top:10px;">
+            <button type="button" id="cancelContactFormBtn" class="btn btn-secondary btn-sm">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Contact</button>
+          </div>
+        </form>
+
+        <div id="contactsModalList" class="contacts-modal-list"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirmation Dialog -->
-  <div id="confirmModalBackdrop" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+  <div id="confirmModalBackdrop" class="modal-backdrop" data-popup-kind="confirm-danger" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
     <div class="modal-dialog modal-dialog-sm modal-dialog-elite">
       <div class="modal-elite-header danger">
         <div class="modal-elite-title-wrap">
@@ -1216,6 +1323,7 @@
   <script src="js/charts.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/scan-pay.js"></script>
+  <script src="js/contacts.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

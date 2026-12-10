@@ -9,10 +9,14 @@
     USERS: 'hasatz_expense_v2_users',
     SESSION: 'hasatz_expense_v2_session',
     THEME: 'hasatz_expense_v2_theme',
+    POPUP_THEME: 'hasatz_expense_v2_popup_theme',
     USER_DATA_PREFIX: 'hasatz_expense_v2_data_',
+    CONTACTS_PREFIX: 'hasatz_expense_v2_contacts_',
     UPI_INTENTS_PREFIX: 'hasatz_expense_v2_upi_intents_',
     UPI_ACTIVE_INTENT_PREFIX: 'hasatz_expense_v2_upi_active_'
   };
+
+  const VALID_POPUP_THEMES = ['auto', 'emerald', 'sapphire', 'violet', 'amber', 'obsidian'];
 
   function safeParse(raw, fallback) {
     if (!raw) return fallback;
@@ -51,6 +55,20 @@
 
   function saveTheme(theme) {
     localStorage.setItem(KEYS.THEME, theme);
+  }
+
+  function loadPopupTheme() {
+    if (typeof localStorage === 'undefined') return 'auto';
+    const saved = localStorage.getItem(KEYS.POPUP_THEME);
+    return VALID_POPUP_THEMES.includes(saved) ? saved : 'auto';
+  }
+
+  function savePopupTheme(theme) {
+    const next = VALID_POPUP_THEMES.includes(theme) ? theme : 'auto';
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(KEYS.POPUP_THEME, next);
+    }
+    return next;
   }
 
   /* ------------------------------------------------------------------------
@@ -325,7 +343,7 @@
       paidAt,
       method: 'UPI',
       tag: payload.tag || 'Essential',
-      source: 'Scan & Pay',
+      source: payload.source || 'Scan & Pay',
       paymentStatus: payload.paymentStatus || 'USER_REPORTED_PAID',
       verificationSource: payload.verificationSource || 'user_manual',
       txnRefId,
@@ -354,6 +372,113 @@
       transaction: newTx,
       bundle: nextBundle
     };
+  }
+
+  /* ------------------------------------------------------------------------
+     Per-Email Contact Members Directory (for 1-Tap Send Money)
+     ------------------------------------------------------------------------ */
+  const CONTACT_COLORS = ['#064e3b', '#1d4ed8', '#7c3aed', '#be123c', '#0f766e', '#b45309', '#0369a1'];
+
+  function getContactsKey(email) {
+    return `${KEYS.CONTACTS_PREFIX}${normalizeEmail(email)}`;
+  }
+
+  function pickContactColor(seedStr) {
+    const s = String(seedStr || 'H');
+    let hash = 0;
+    for (let i = 0; i < s.length; i += 1) {
+      hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+    }
+    return CONTACT_COLORS[hash % CONTACT_COLORS.length];
+  }
+
+  function loadUserContacts(email) {
+    if (!email || typeof localStorage === 'undefined') return [];
+    const parsed = safeParse(localStorage.getItem(getContactsKey(email)), []);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.slice().sort((a, b) => {
+      const aTime = a.lastPaidAt || a.createdAt || '';
+      const bTime = b.lastPaidAt || b.createdAt || '';
+      return bTime.localeCompare(aTime);
+    });
+  }
+
+  function saveUserContacts(email, contacts) {
+    if (!email || typeof localStorage === 'undefined') return;
+    localStorage.setItem(getContactsKey(email), JSON.stringify(Array.isArray(contacts) ? contacts : []));
+  }
+
+  function upsertUserContact(email, payload) {
+    if (!email) return { ok: false, error: 'Sign in required.' };
+    const cleanName = String((payload && payload.name) || '').trim();
+    const cleanUpi = String((payload && payload.upiId) || '').trim();
+    const cleanPhone = String((payload && payload.phone) || '').trim().slice(0, 20);
+    const defaultCategory = String((payload && payload.defaultCategory) || 'Others').trim() || 'Others';
+
+    if (cleanName.length < 2) {
+      return { ok: false, error: 'Enter a contact name (at least 2 characters).' };
+    }
+    if (!/^[a-zA-Z0-9._-]{2,256}@[a-zA-Z0-9.-]{2,64}$/.test(cleanUpi) || cleanUpi.includes('..')) {
+      return { ok: false, error: 'Enter a valid UPI ID (e.g., rahul@okaxis).' };
+    }
+
+    const list = loadUserContacts(email);
+    const editId = payload && payload.id ? String(payload.id) : '';
+    const normUpi = cleanUpi.toLowerCase();
+
+    const existingIdx = list.findIndex((c) =>
+      editId ? c.id === editId : String(c.upiId || '').toLowerCase() === normUpi
+    );
+
+    let savedContact;
+    if (existingIdx !== -1) {
+      savedContact = {
+        ...list[existingIdx],
+        name: cleanName.slice(0, 60),
+        upiId: cleanUpi,
+        phone: cleanPhone,
+        defaultCategory,
+        updatedAt: new Date().toISOString()
+      };
+      list[existingIdx] = savedContact;
+    } else {
+      savedContact = {
+        id: `cnt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        name: cleanName.slice(0, 60),
+        upiId: cleanUpi,
+        phone: cleanPhone,
+        defaultCategory,
+        avatarColor: pickContactColor(`${cleanName}${cleanUpi}`),
+        createdAt: new Date().toISOString(),
+        lastPaidAt: ''
+      };
+      list.unshift(savedContact);
+    }
+
+    saveUserContacts(email, list);
+    return { ok: true, contact: savedContact, contacts: loadUserContacts(email) };
+  }
+
+  function deleteUserContact(email, contactId) {
+    if (!email || !contactId) return [];
+    const next = loadUserContacts(email).filter((c) => c.id !== contactId);
+    saveUserContacts(email, next);
+    return next;
+  }
+
+  function markContactPaid(email, upiId) {
+    if (!email || !upiId) return;
+    const norm = String(upiId).trim().toLowerCase();
+    const list = loadUserContacts(email);
+    let touched = false;
+    const next = list.map((c) => {
+      if (String(c.upiId || '').trim().toLowerCase() === norm) {
+        touched = true;
+        return { ...c, lastPaidAt: new Date().toISOString() };
+      }
+      return c;
+    });
+    if (touched) saveUserContacts(email, next);
   }
 
   function escapeCsvCell(value) {
@@ -412,6 +537,8 @@
     getCurrentYearMonth,
     loadTheme,
     saveTheme,
+    loadPopupTheme,
+    savePopupTheme,
     getCurrentUser,
     registerUser,
     loginUser,
@@ -419,6 +546,11 @@
     updateUserAvatar,
     loadUserBundle,
     saveUserBundle,
+    loadUserContacts,
+    saveUserContacts,
+    upsertUserContact,
+    deleteUserContact,
+    markContactPaid,
     saveActiveUpiIntent,
     getActiveUpiIntent,
     clearActiveUpiIntent,
