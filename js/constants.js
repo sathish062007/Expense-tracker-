@@ -143,6 +143,70 @@
     }
   };
 
+  const UPI_CONSTANTS = {
+    MIN_AMOUNT_INR: 1,
+    MAX_AMOUNT_INR: 100000,
+    PAYMENT_STATUS: {
+      VERIFIED: 'VERIFIED',
+      INTENT_CONFIRMED: 'INTENT_CONFIRMED',
+      USER_REPORTED_PAID: 'USER_REPORTED_PAID',
+      PENDING: 'PENDING',
+      FAILED: 'FAILED',
+      CANCELLED: 'CANCELLED',
+      UNKNOWN: 'UNKNOWN'
+    },
+    KNOWN_UPI_APPS: [
+      {
+        id: 'gpay',
+        packageName: 'com.google.android.apps.nbu.paisa.user',
+        appName: 'Google Pay',
+        shortCode: 'GPay',
+        schemePrefix: 'tez://upi/pay',
+        accent: '#1a73e8'
+      },
+      {
+        id: 'phonepe',
+        packageName: 'com.phonepe.app',
+        appName: 'PhonePe',
+        shortCode: 'PhonePe',
+        schemePrefix: 'phonepe://pay',
+        accent: '#5f259f'
+      },
+      {
+        id: 'paytm',
+        packageName: 'net.one97.paytm',
+        appName: 'Paytm',
+        shortCode: 'Paytm',
+        schemePrefix: 'paytmmp://pay',
+        accent: '#00baf2'
+      },
+      {
+        id: 'bhim',
+        packageName: 'in.org.npci.upiapp',
+        appName: 'BHIM UPI',
+        shortCode: 'BHIM',
+        schemePrefix: 'upi://pay',
+        accent: '#f97316'
+      },
+      {
+        id: 'amazonpay',
+        packageName: 'in.amazon.mShop.android.shopping',
+        appName: 'Amazon Pay',
+        shortCode: 'Amazon',
+        schemePrefix: 'upi://pay',
+        accent: '#ff9900'
+      },
+      {
+        id: 'cred',
+        packageName: 'com.dreamplug.androidapp',
+        appName: 'CRED UPI',
+        shortCode: 'CRED',
+        schemePrefix: 'upi://pay',
+        accent: '#0f172a'
+      }
+    ]
+  };
+
   function getCategoryMeta(type, categoryId) {
     const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
     return list.find((c) => c.id === categoryId) || list[list.length - 1];
@@ -156,7 +220,7 @@
     return PAYMENT_MODE_ICONS[method] || PAYMENT_MODE_ICONS.UPI;
   }
 
-  global.HasatzConstants = {
+  const exported = {
     EXPENSE_CATEGORIES,
     INCOME_CATEGORIES,
     PAYMENT_METHODS,
@@ -165,8 +229,14 @@
     QUICK_AMOUNTS,
     CURRENCY,
     DEFAULT_BUDGETS,
+    UPI_CONSTANTS,
     getCategoryMeta,
     getTagMeta,
     getPaymentModeIcon
   };
-})(window);
+
+  global.HasatzConstants = exported;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

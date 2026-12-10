@@ -32,6 +32,19 @@
   ],
   "shortcuts": [
     {
+      "name": "Scan & Pay UPI",
+      "short_name": "Scan & Pay",
+      "description": "Scan merchant UPI QR & auto-log ₹ expense",
+      "url": "./index.html?action=scan-pay",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
       "name": "Add Expense",
       "short_name": "Add Entry",
       "description": "Record a new ₹ expense or income entry",

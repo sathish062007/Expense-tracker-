@@ -117,6 +117,9 @@
 
     UI.renderUserProfile(user);
     switchView('dashboard');
+    if (global.HasatzScanPay) {
+      global.HasatzScanPay.onUserUnlocked();
+    }
   }
 
   function lockAppToAuth() {
@@ -1278,6 +1281,9 @@
         closeTransactionModal();
         closeConfirmModal();
         closeCropModal();
+        if (global.HasatzScanPay) {
+          global.HasatzScanPay.closeScanPayModal();
+        }
       }
     });
 
@@ -1408,6 +1414,8 @@
     }
     if (actionParam === 'add-expense') {
       openTransactionModal(null, 'expense');
+    } else if (actionParam === 'scan-pay' && global.HasatzScanPay) {
+      global.HasatzScanPay.openScanPayModal(false);
     }
   }
 
@@ -1417,6 +1425,19 @@
     populateHistoryFilters();
     setAuthMode('signin');
     bindEvents();
+    if (global.HasatzScanPay) {
+      global.HasatzScanPay.init({
+        getState: () => state,
+        persistBundle: persistCurrentBundle,
+        syncBundleState: (nextBundle) => {
+          state.transactions = nextBundle.transactions;
+          state.budgets = nextBundle.budgets;
+          state.activeMonth = nextBundle.activeMonth;
+        },
+        renderAll,
+        switchView
+      });
+    }
     updateInstallAppUI();
     registerServiceWorker();
 

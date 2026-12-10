@@ -9,7 +9,9 @@
     USERS: 'hasatz_expense_v2_users',
     SESSION: 'hasatz_expense_v2_session',
     THEME: 'hasatz_expense_v2_theme',
-    USER_DATA_PREFIX: 'hasatz_expense_v2_data_'
+    USER_DATA_PREFIX: 'hasatz_expense_v2_data_',
+    UPI_INTENTS_PREFIX: 'hasatz_expense_v2_upi_intents_',
+    UPI_ACTIVE_INTENT_PREFIX: 'hasatz_expense_v2_upi_active_'
   };
 
   function safeParse(raw, fallback) {
@@ -206,8 +208,152 @@
   }
 
   function saveUserBundle(email, bundle) {
-    if (!email) return;
+    if (!email || typeof localStorage === 'undefined') return;
     localStorage.setItem(getUserDataKey(email), JSON.stringify(bundle));
+  }
+
+  /* ------------------------------------------------------------------------
+     Scan & Pay UPI Intent Persistence & Idempotent Expense Recording
+     ------------------------------------------------------------------------ */
+  function getUpiActiveKey(email) {
+    return `${KEYS.UPI_ACTIVE_INTENT_PREFIX}${normalizeEmail(email)}`;
+  }
+
+  function getUpiHistoryKey(email) {
+    return `${KEYS.UPI_INTENTS_PREFIX}${normalizeEmail(email)}`;
+  }
+
+  function saveActiveUpiIntent(email, intent) {
+    if (!email || !intent || typeof localStorage === 'undefined') return;
+    localStorage.setItem(getUpiActiveKey(email), JSON.stringify(intent));
+  }
+
+  function getActiveUpiIntent(email) {
+    if (!email || typeof localStorage === 'undefined') return null;
+    return safeParse(localStorage.getItem(getUpiActiveKey(email)), null);
+  }
+
+  function clearActiveUpiIntent(email) {
+    if (!email || typeof localStorage === 'undefined') return;
+    localStorage.removeItem(getUpiActiveKey(email));
+  }
+
+  function loadUpiIntentsHistory(email) {
+    if (!email || typeof localStorage === 'undefined') return [];
+    const parsed = safeParse(localStorage.getItem(getUpiHistoryKey(email)), []);
+    return Array.isArray(parsed) ? parsed : [];
+  }
+
+  function upsertUpiIntentRecord(email, record) {
+    if (!email || !record || !record.orderRef) return [];
+    const list = loadUpiIntentsHistory(email);
+    const idx = list.findIndex((item) => item.orderRef === record.orderRef);
+    const nextRecord = { ...record, updatedAt: new Date().toISOString() };
+    if (idx !== -1) {
+      list[idx] = { ...list[idx], ...nextRecord };
+    } else {
+      list.unshift(nextRecord);
+    }
+    const trimmed = list.slice(0, 50);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(getUpiHistoryKey(email), JSON.stringify(trimmed));
+    }
+    return trimmed;
+  }
+
+  function normalizeRefToken(val) {
+    return String(val || '').trim().toUpperCase();
+  }
+
+  function findDuplicateUpiTransaction(transactions, { txnRefId, upiTxnId, approvalRefNo, appOrderId }) {
+    if (!Array.isArray(transactions) || transactions.length === 0) return null;
+    const normTxnRef = normalizeRefToken(txnRefId);
+    const normUpiTxn = normalizeRefToken(upiTxnId);
+    const normApproval = normalizeRefToken(approvalRefNo);
+    const normOrder = normalizeRefToken(appOrderId);
+
+    return transactions.find((tx) => {
+      if (!tx) return false;
+      if (normOrder && normalizeRefToken(tx.appOrderId) === normOrder) return true;
+      if (normTxnRef && normalizeRefToken(tx.txnRefId) === normTxnRef) return true;
+      if (normUpiTxn && normalizeRefToken(tx.upiTxnId) === normUpiTxn) return true;
+      if (normApproval && normalizeRefToken(tx.approvalRefNo) === normApproval) return true;
+      return false;
+    }) || null;
+  }
+
+  function saveIdempotentUpiExpense(email, bundle, payload) {
+    const safeBundle = bundle || { transactions: [], budgets: global.HasatzConstants.DEFAULT_BUDGETS, activeMonth: getCurrentYearMonth() };
+    const existingList = Array.isArray(safeBundle.transactions) ? safeBundle.transactions : [];
+
+    const amount = Math.round((Number(payload.amount) || 0) * 100) / 100;
+    if (!(amount > 0)) {
+      return { ok: false, error: 'Invalid transaction amount.' };
+    }
+
+    const dup = findDuplicateUpiTransaction(existingList, {
+      txnRefId: payload.txnRefId,
+      upiTxnId: payload.upiTxnId,
+      approvalRefNo: payload.approvalRefNo,
+      appOrderId: payload.appOrderId
+    });
+
+    if (dup) {
+      return {
+        ok: true,
+        duplicate: true,
+        transaction: dup,
+        bundle: safeBundle
+      };
+    }
+
+    const paidAt = payload.paidAt || new Date().toISOString();
+    const dateStr = payload.date || paidAt.slice(0, 10);
+    const merchantName = String(payload.merchantName || 'UPI Merchant').trim();
+    const merchantUpiId = String(payload.merchantUpiId || '').trim();
+    const txnRefId = String(payload.txnRefId || payload.approvalRefNo || payload.upiTxnId || '').trim();
+
+    const newTx = {
+      id: `tx_upi_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      type: 'expense',
+      title: merchantName,
+      merchantName,
+      merchantUpiId,
+      amount,
+      category: payload.category || 'Others',
+      date: dateStr,
+      paidAt,
+      method: 'UPI',
+      tag: payload.tag || 'Essential',
+      source: 'Scan & Pay',
+      paymentStatus: payload.paymentStatus || 'USER_REPORTED_PAID',
+      verificationSource: payload.verificationSource || 'user_manual',
+      txnRefId,
+      upiTxnId: String(payload.upiTxnId || '').trim(),
+      approvalRefNo: String(payload.approvalRefNo || '').trim(),
+      appOrderId: String(payload.appOrderId || '').trim(),
+      mcc: String(payload.mcc || '').trim(),
+      notes: String(payload.notes || (merchantUpiId ? `UPI: ${merchantUpiId}` : '')).trim()
+    };
+
+    const nextTransactions = [newTx, ...existingList];
+    const txYm = dateStr.slice(0, 7);
+    const nextBundle = {
+      ...safeBundle,
+      transactions: nextTransactions,
+      activeMonth: /^\d{4}-\d{2}$/.test(txYm) ? txYm : safeBundle.activeMonth
+    };
+
+    if (email) {
+      saveUserBundle(email, nextBundle);
+    }
+
+    return {
+      ok: true,
+      duplicate: false,
+      transaction: newTx,
+      bundle: nextBundle
+    };
   }
 
   function escapeCsvCell(value) {
@@ -219,7 +365,11 @@
   }
 
   function exportTransactionsToCSV(transactions, filename) {
-    const headers = ['ID', 'Date', 'Type', 'Title', 'Category', 'Tag', 'Amount (INR)', 'Currency', 'Payment Mode', 'Notes'];
+    const headers = [
+      'ID', 'Date', 'Type', 'Title', 'Category', 'Tag',
+      'Amount (INR)', 'Currency', 'Payment Mode', 'Source',
+      'Payment Status', 'Merchant UPI ID', 'Transaction Ref ID', 'Paid At', 'Notes'
+    ];
     const rows = transactions.map((tx) => [
       tx.id,
       tx.date,
@@ -230,6 +380,11 @@
       Number(tx.amount).toFixed(2),
       'INR',
       tx.method || 'UPI',
+      tx.source || 'Manual',
+      tx.paymentStatus || 'MANUAL',
+      tx.merchantUpiId || '',
+      tx.txnRefId || tx.appOrderId || '',
+      tx.paidAt || '',
       tx.notes || ''
     ]);
 
@@ -251,7 +406,7 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  global.HasatzStorage = {
+  const exported = {
     isValidEmail,
     normalizeEmail,
     getCurrentYearMonth,
@@ -264,6 +419,18 @@
     updateUserAvatar,
     loadUserBundle,
     saveUserBundle,
+    saveActiveUpiIntent,
+    getActiveUpiIntent,
+    clearActiveUpiIntent,
+    loadUpiIntentsHistory,
+    upsertUpiIntentRecord,
+    findDuplicateUpiTransaction,
+    saveIdempotentUpiExpense,
     exportTransactionsToCSV
   };
-})(window);
+
+  global.HasatzStorage = exported;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = exported;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

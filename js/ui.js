@@ -105,7 +105,6 @@
     const settingsAvatarEl = document.getElementById('settingsAvatarPreview');
     const editAvatarBtn = document.getElementById('editAvatarBtn');
     const removeAvatarBtn = document.getElementById('removeAvatarBtn');
-    const overviewBadge = document.getElementById('overviewUserEmail');
     const overviewTitle = document.getElementById('overviewGreeting');
     const settingsAccountInfo = document.getElementById('settingsAccountEmail');
 
@@ -119,9 +118,36 @@
       removeAvatarBtn.classList.toggle('is-hidden', !user.avatar);
     }
 
-    if (overviewBadge) overviewBadge.textContent = user.email;
     if (overviewTitle) overviewTitle.textContent = `Hello ${user.name}!`;
     if (settingsAccountInfo) settingsAccountInfo.textContent = `Signed in as ${user.name} (${user.email})`;
+  }
+
+  function getUpiStatusBadgeHTML(tx) {
+    if (!tx || tx.source !== 'Scan & Pay') return '';
+    const status = tx.paymentStatus || 'USER_REPORTED_PAID';
+    if (status === 'VERIFIED') {
+      return '<span class="upi-tx-badge verified">Scan &amp; Pay &bull; Verified</span>';
+    }
+    if (status === 'INTENT_CONFIRMED') {
+      return '<span class="upi-tx-badge intent">Scan &amp; Pay &bull; UPI Confirmed</span>';
+    }
+    return '<span class="upi-tx-badge unverified">Scan &amp; Pay &bull; Unverified</span>';
+  }
+
+  function formatDateTimeDisplay(isoStr, fallbackDate) {
+    if (isoStr) {
+      const d = new Date(isoStr);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toLocaleString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+    }
+    return formatDateDisplay(fallbackDate);
   }
 
   function renderTransactionItemHTML(tx) {
@@ -131,6 +157,8 @@
     const modeIcon = global.HasatzConstants.getPaymentModeIcon(modeName);
     const isIncome = tx.type === 'income';
     const sign = isIncome ? '+' : '-';
+    const upiBadge = getUpiStatusBadgeHTML(tx);
+    const refSnippet = tx.txnRefId ? `<span>&bull; Ref: ${escapeHtml(tx.txnRefId)}</span>` : '';
 
     return `
       <div class="tx-item" data-id="${escapeHtml(tx.id)}">
@@ -142,11 +170,13 @@
             <div class="tx-title-row">
               <div class="tx-title">${escapeHtml(tx.title)}</div>
               <span class="tx-tag-badge" style="background:${tagMeta.bg}; color:${tagMeta.color};">${escapeHtml(tagMeta.label)}</span>
+              ${upiBadge}
             </div>
             <div class="tx-meta">
               <span class="tx-cat-pill" style="background:${meta.bg}; color:${meta.color};">${escapeHtml(meta.label)}</span>
               <span class="tx-mode-pill"><span class="inline-mode-icon">${modeIcon}</span>${escapeHtml(modeName)}</span>
-              <span>${escapeHtml(formatDateDisplay(tx.date))}</span>
+              <span>${escapeHtml(tx.paidAt ? formatDateTimeDisplay(tx.paidAt, tx.date) : formatDateDisplay(tx.date))}</span>
+              ${refSnippet}
               ${tx.notes ? `<span>&bull; ${escapeHtml(tx.notes)}</span>` : ''}
             </div>
           </div>
@@ -292,6 +322,8 @@
     const modeIcon = global.HasatzConstants.getPaymentModeIcon(modeName);
     const isIncome = tx.type === 'income';
     const sign = isIncome ? '+' : '-';
+    const upiBadge = getUpiStatusBadgeHTML(tx);
+    const refSnippet = tx.txnRefId ? `<span>&bull; Ref: ${escapeHtml(tx.txnRefId)}</span>` : '';
 
     return `
       <div class="statement-row" data-id="${escapeHtml(tx.id)}">
@@ -302,7 +334,8 @@
           <div class="stmt-title-wrap">
             <div class="stmt-title">${escapeHtml(tx.title)}</div>
             <div class="stmt-sub">
-              <span>${escapeHtml(formatDateDisplay(tx.date))}</span>
+              <span>${escapeHtml(tx.paidAt ? formatDateTimeDisplay(tx.paidAt, tx.date) : formatDateDisplay(tx.date))}</span>
+              ${refSnippet}
               ${tx.notes ? `<span>&bull; ${escapeHtml(tx.notes)}</span>` : ''}
             </div>
           </div>
@@ -311,6 +344,7 @@
         <div class="stmt-col-cat">
           <span class="tx-cat-pill" style="background:${meta.bg}; color:${meta.color};">${escapeHtml(meta.label)}</span>
           <span class="tx-tag-badge" style="background:${tagMeta.bg}; color:${tagMeta.color};">${escapeHtml(tagMeta.label)}</span>
+          ${upiBadge}
         </div>
 
         <div class="stmt-col-mode">
@@ -565,6 +599,7 @@
     formatMoney,
     formatMonthLabel,
     formatDateDisplay,
+    formatDateTimeDisplay,
     showToast,
     renderUserProfile,
     renderDashboardKPIs,

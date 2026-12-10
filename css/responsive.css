@@ -353,4 +353,25 @@
   .auth-form-panel {
     padding: 20px 16px;
   }
+
+  .upi-apps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pending-upi-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .pending-upi-banner .btn {
+    width: 100%;
+  }
+
+  .pay-success-actions {
+    flex-direction: column;
+  }
+
+  .pay-success-actions .btn {
+    width: 100%;
+  }
 }
