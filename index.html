@@ -1135,8 +1135,15 @@
               <span>Order Ref: <strong id="verifyingOrderRef">—</strong></span>
               <span>Amount: <strong id="verifyingAmount">₹0.00</strong></span>
             </div>
-            <div class="modal-footer" style="justify-content:center; margin-top:16px;">
-              <button type="button" id="manualCheckReturnBtn" class="btn btn-primary">Payment Completed — Verify Status</button>
+
+            <div id="verifyingClientConfirmBox" class="verifying-utr-box is-hidden">
+              <input type="text" id="verifyingUtrInput" class="input-control" placeholder="Optional: 12-digit UPI Ref / UTR from your UPI app" maxlength="40" />
+            </div>
+
+            <div class="modal-footer" style="justify-content:center; flex-wrap:wrap; gap:8px; margin-top:14px;">
+              <button type="button" id="verifyingCancelBtn" class="btn btn-secondary">Cancelled / Failed</button>
+              <button type="button" id="verifyingConfirmPaidBtn" class="btn btn-primary is-hidden">I Paid — Add to Expenses</button>
+              <button type="button" id="manualCheckReturnBtn" class="btn btn-primary">Verify Payment Status</button>
             </div>
           </div>
         </div>

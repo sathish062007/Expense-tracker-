@@ -4458,3 +4458,8 @@ canvas {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+.verifying-utr-box {
+  margin: 12px auto 0;
+  max-width: 340px;
+}

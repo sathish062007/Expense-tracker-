@@ -569,10 +569,21 @@
     const qrWrapEl = document.getElementById('payQrRenderWrap');
     const qrBoxEl = document.getElementById('payQrSvgBox');
     const directLinkEl = document.getElementById('directUpiLaunchLink');
+    const clientConfirmBox = document.getElementById('verifyingClientConfirmBox');
+    const verifyUtrInput = document.getElementById('verifyingUtrInput');
+    const confirmPaidBtn = document.getElementById('verifyingConfirmPaidBtn');
+    const manualCheckBtn = document.getElementById('manualCheckReturnBtn');
+
+    if (verifyUtrInput) verifyUtrInput.value = '';
+    const vCfg = Verifier.loadVerifierConfig();
+    const hasBackendVerifier = Verifier.isValidEndpointUrl(vCfg.verifyEndpointUrl);
 
     if (plugin) {
       if (spinnerEl) spinnerEl.classList.remove('is-hidden');
       if (qrWrapEl) qrWrapEl.classList.add('is-hidden');
+      if (clientConfirmBox) clientConfirmBox.classList.add('is-hidden');
+      if (confirmPaidBtn) confirmPaidBtn.classList.add('is-hidden');
+      if (manualCheckBtn) manualCheckBtn.classList.remove('is-hidden');
       document.getElementById('verifyingTitle').textContent = `Authorizing in ${intentRecord.appName}`;
       document.getElementById('verifyingSub').textContent = 'Complete your UPI PIN securely inside the payment app. Hasatz will verify your payment upon return.';
       setModalStep('verifying');
@@ -609,10 +620,17 @@
       qrWrapEl.classList.toggle('is-hidden', !svgMarkup);
     }
 
+    // When no PSP server is configured on Web/Desktop, show instant UTR + Confirm Paid controls alongside Verify
+    if (clientConfirmBox) clientConfirmBox.classList.toggle('is-hidden', hasBackendVerifier);
+    if (confirmPaidBtn) confirmPaidBtn.classList.toggle('is-hidden', hasBackendVerifier);
+    if (manualCheckBtn) manualCheckBtn.classList.toggle('is-hidden', !hasBackendVerifier);
+
     if (isMobileBrowser) {
       if (spinnerEl) spinnerEl.classList.remove('is-hidden');
       document.getElementById('verifyingTitle').textContent = `Opening ${intentRecord.appName}...`;
-      document.getElementById('verifyingSub').textContent = 'If your UPI app did not open automatically, tap "Open UPI App" or scan the QR below.';
+      document.getElementById('verifyingSub').textContent = hasBackendVerifier
+        ? 'Complete the payment in your UPI app. Returning here will check verification automatically.'
+        : 'Complete the payment in your UPI app, then tap "I Paid — Add to Expenses" below to log it.';
       setModalStep('verifying');
       armWebReturnWatcher(intentRecord.orderRef);
       try {
@@ -624,7 +642,9 @@
       // Desktop browser: show scannable QR code immediately so user can pay from any phone UPI app
       if (spinnerEl) spinnerEl.classList.add('is-hidden');
       document.getElementById('verifyingTitle').textContent = `Scan QR to Pay ${UI.formatMoney(intentRecord.amount)}`;
-      document.getElementById('verifyingSub').textContent = `Pay ${intentRecord.merchantName} (${intentRecord.merchantUpiId}) using your phone's UPI app, then click Payment Completed.`;
+      document.getElementById('verifyingSub').textContent = hasBackendVerifier
+        ? `Pay ${intentRecord.merchantName} (${intentRecord.merchantUpiId}) on your phone, then click Verify Payment Status.`
+        : `Pay ${intentRecord.merchantName} (${intentRecord.merchantUpiId}) on your phone, then tap "I Paid — Add to Expenses".`;
       setModalStep('verifying');
     }
   }
@@ -821,8 +841,8 @@
       statusLabelEl.textContent = 'Pending (Not Saved)';
     } else {
       titleEl.textContent = 'Payment status unknown — confirm transaction';
-      descEl.textContent = 'Hasatz cannot confirm settlement automatically without a PSP verification backend. Check your UPI app before recording.';
-      statusLabelEl.textContent = 'Status Unknown (Not Saved)';
+      descEl.textContent = 'Automatic settlement confirmation was not received from the UPI app. Check your UPI app history — if debited, confirm below to record this expense.';
+      statusLabelEl.textContent = 'Awaiting Confirmation';
     }
 
     document.getElementById('reconcileMerchantName').textContent = `${intent.merchantName} (${intent.merchantUpiId})`;
@@ -1153,6 +1173,36 @@
         if (scanState.activeIntent) {
           processReturnFromUpi({ appOrderId: scanState.activeIntent.orderRef });
         }
+      });
+    }
+
+    const confirmPaidBtn = document.getElementById('verifyingConfirmPaidBtn');
+    if (confirmPaidBtn) {
+      confirmPaidBtn.addEventListener('click', async () => {
+        if (!scanState.activeIntent) return;
+        const utrVal = (document.getElementById('verifyingUtrInput').value || '').trim();
+        await finalizeAndSaveExpense(scanState.activeIntent, {
+          paymentStatus: C.UPI_CONSTANTS.PAYMENT_STATUS.USER_REPORTED_PAID,
+          verificationSource: 'user_manual',
+          txnRefId: utrVal,
+          upiTxnId: '',
+          approvalRefNo: utrVal
+        });
+      });
+    }
+
+    const verifyingCancelBtn = document.getElementById('verifyingCancelBtn');
+    if (verifyingCancelBtn) {
+      verifyingCancelBtn.addEventListener('click', () => {
+        if (!scanState.activeIntent) {
+          closeScanPayModal();
+          return;
+        }
+        clearWebReturnWatcher();
+        showReconcileScreen(scanState.activeIntent, {
+          paymentStatus: C.UPI_CONSTANTS.PAYMENT_STATUS.CANCELLED,
+          message: 'Payment was cancelled or did not complete.'
+        });
       });
     }
 

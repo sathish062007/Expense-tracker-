@@ -77,16 +77,73 @@ function verifyWebhookSignature(rawBody, signatureHeader) {
 }
 
 async function queryUpstreamPspStatus({ appOrderId, txnRefId }) {
-  // Replace this stub with your PSP REST status call using PSP_KEY_ID / PSP_KEY_SECRET:
-  //   - Razorpay: GET https://api.razorpay.com/v1/payments/:id or /orders/:id/payments
-  //   - Cashfree: GET https://api.cashfree.com/pg/orders/:order_id/payments
-  //   - PayU / Bank PSP Collect API: status enquiry signed with merchant key + salt
   if (appOrderId && verifiedOrders.has(appOrderId)) {
     return verifiedOrders.get(appOrderId);
   }
   if (txnRefId && verifiedOrders.has(txnRefId)) {
     return verifiedOrders.get(txnRefId);
   }
+
+  const keyId = process.env.PSP_KEY_ID || '';
+  const keySecret = process.env.PSP_KEY_SECRET || '';
+  if (!keyId || !keySecret || !appOrderId || typeof fetch !== 'function') {
+    return null;
+  }
+
+  try {
+    if (PSP_PROVIDER === 'razorpay') {
+      const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+      const r = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(appOrderId)}/payments`, {
+        headers: { Authorization: `Basic ${auth}` }
+      });
+      if (r.ok) {
+        const data = await r.json();
+        const items = Array.isArray(data.items) ? data.items : [];
+        const captured = items.find((p) => p.status === 'captured');
+        if (captured) {
+          const rec = {
+            verified: true,
+            status: 'SUCCESS',
+            appOrderId,
+            txnRefId: (captured.acquirer_data && captured.acquirer_data.rrn) || captured.id,
+            amount: (Number(captured.amount) || 0) / 100,
+            provider: 'razorpay',
+            verifiedAt: new Date().toISOString()
+          };
+          verifiedOrders.set(appOrderId, rec);
+          return rec;
+        }
+      }
+    } else if (PSP_PROVIDER === 'cashfree') {
+      const r = await fetch(`https://api.cashfree.com/pg/orders/${encodeURIComponent(appOrderId)}/payments`, {
+        headers: {
+          'x-client-id': keyId,
+          'x-client-secret': keySecret,
+          'x-api-version': '2023-08-01'
+        }
+      });
+      if (r.ok) {
+        const items = await r.json();
+        const successPay = Array.isArray(items) && items.find((p) => p.payment_status === 'SUCCESS');
+        if (successPay) {
+          const rec = {
+            verified: true,
+            status: 'SUCCESS',
+            appOrderId,
+            txnRefId: successPay.bank_reference || successPay.cf_payment_id || '',
+            amount: Number(successPay.payment_amount) || 0,
+            provider: 'cashfree',
+            verifiedAt: new Date().toISOString()
+          };
+          verifiedOrders.set(appOrderId, rec);
+          return rec;
+        }
+      }
+    }
+  } catch (_err) {
+    return null;
+  }
+
   return null;
 }
 
