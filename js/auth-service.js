@@ -7,11 +7,13 @@
   'use strict';
 
   const Store = global.HasatzStorage;
+  const VAULT_KEY = 'hasatz_expense_v2_auth_vault';
+  const USERS_KEY = 'hasatz_expense_v2_users';
   const RESET_CONFIRMATION_MESSAGE =
     "We've sent a password reset link to your registered email address. Please check your inbox.";
 
   let initialized = false;
-  let activeProvider = 'backend'; // 'firebase' | 'backend'
+  let activeProvider = 'local'; // 'firebase' | 'backend' | 'local'
   let firebaseSdk = null;
   let firebaseAuth = null;
   let backendCaps = {
@@ -147,6 +149,168 @@
     return Object.assign({ status: res.status }, data);
   }
 
+  /* ------------------------------------------------------------------------
+     WebCrypto PBKDF2 Local Vault (Static Host / GitHub Pages / Offline APK)
+     ------------------------------------------------------------------------ */
+  function bytesToHex(bytes) {
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function randomHex(byteCount) {
+    const arr = new Uint8Array(byteCount);
+    if (global.crypto && typeof global.crypto.getRandomValues === 'function') {
+      global.crypto.getRandomValues(arr);
+    } else {
+      for (let i = 0; i < byteCount; i += 1) arr[i] = Math.floor(Math.random() * 256);
+    }
+    return bytesToHex(arr);
+  }
+
+  async function pbkdf2Hash(password, saltHex) {
+    const salt = saltHex || randomHex(16);
+    const pwd = String(password || '');
+    if (global.crypto && global.crypto.subtle && typeof global.crypto.subtle.importKey === 'function') {
+      const enc = new TextEncoder();
+      const baseKey = await global.crypto.subtle.importKey('raw', enc.encode(pwd), 'PBKDF2', false, ['deriveBits']);
+      const bits = await global.crypto.subtle.deriveBits(
+        { name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        256
+      );
+      return `pbkdf2:${salt}:${bytesToHex(new Uint8Array(bits))}`;
+    }
+    if (typeof require === 'function') {
+      const cryptoNode = require('crypto');
+      const derived = cryptoNode.pbkdf2Sync(pwd, salt, 100000, 32, 'sha256');
+      return `pbkdf2:${salt}:${derived.toString('hex')}`;
+    }
+    throw new Error('Secure WebCrypto PBKDF2 is unavailable.');
+  }
+
+  async function verifyPbkdf2(password, storedHash) {
+    if (!storedHash || typeof storedHash !== 'string') return false;
+    const parts = storedHash.split(':');
+    if (parts.length !== 3 || parts[0] !== 'pbkdf2') return false;
+    const candidate = await pbkdf2Hash(password, parts[1]);
+    if (candidate.length !== storedHash.length) return false;
+    let diff = 0;
+    for (let i = 0; i < candidate.length; i += 1) {
+      diff |= candidate.charCodeAt(i) ^ storedHash.charCodeAt(i);
+    }
+    return diff === 0;
+  }
+
+  function loadLocalVault() {
+    if (typeof localStorage === 'undefined') return {};
+    try {
+      const raw = localStorage.getItem(VAULT_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_err) {
+      return {};
+    }
+  }
+
+  function saveLocalVault(vault) {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(VAULT_KEY, JSON.stringify(vault));
+  }
+
+  function readLegacyUsersMap() {
+    if (typeof localStorage === 'undefined') return {};
+    try {
+      const raw = localStorage.getItem(USERS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (_err) {
+      return {};
+    }
+  }
+
+  async function localSignIn({ email, password, rememberMe }) {
+    const cleanEmail = Store.normalizeEmail(email);
+    const vault = loadLocalVault();
+    let rec = vault[cleanEmail];
+
+    if (!rec) {
+      // Seamless one-time migration for pre-update accounts created on static GitHub Pages / APK
+      const legacyUsers = readLegacyUsersMap();
+      const legacy = legacyUsers[cleanEmail];
+      if (legacy && typeof legacy.passcode === 'string') {
+        if (legacy.passcode !== String(password)) {
+          return { ok: false, error: 'Invalid email address or password.' };
+        }
+        const migratedHash = await pbkdf2Hash(password);
+        rec = {
+          id: `loc_${randomHex(10)}`,
+          name: legacy.name || cleanEmail.split('@')[0],
+          email: cleanEmail,
+          avatar: legacy.avatar || '',
+          passwordHash: migratedHash,
+          authProvider: 'local',
+          createdAt: legacy.createdAt || new Date().toISOString()
+        };
+        vault[cleanEmail] = rec;
+        saveLocalVault(vault);
+        delete legacy.passcode;
+        legacyUsers[cleanEmail] = legacy;
+        localStorage.setItem(USERS_KEY, JSON.stringify(legacyUsers));
+      } else {
+        return {
+          ok: false,
+          code: 'NOT_FOUND',
+          error: 'No account found for this email on this device. Switch to "Create Account" to get started.'
+        };
+      }
+    } else {
+      const ok = await verifyPbkdf2(password, rec.passwordHash);
+      if (!ok) {
+        return { ok: false, error: 'Invalid email address or password.' };
+      }
+    }
+
+    const token = `local_${randomHex(24)}`;
+    const user = commitAuthenticatedUser(
+      { name: rec.name, email: rec.email, avatar: rec.avatar || '', authProvider: 'local' },
+      token,
+      rememberMe
+    );
+    return { ok: true, user };
+  }
+
+  async function localSignUp({ name, email, password, rememberMe }) {
+    const cleanEmail = Store.normalizeEmail(email);
+    const vault = loadLocalVault();
+    if (vault[cleanEmail]) {
+      return {
+        ok: false,
+        code: 'EXISTS',
+        error: 'An account with this email already exists on this device. Please sign in.'
+      };
+    }
+
+    const passwordHash = await pbkdf2Hash(password);
+    const rec = {
+      id: `loc_${randomHex(10)}`,
+      name,
+      email: cleanEmail,
+      avatar: '',
+      passwordHash,
+      authProvider: 'local',
+      createdAt: new Date().toISOString()
+    };
+    vault[cleanEmail] = rec;
+    saveLocalVault(vault);
+
+    const token = `local_${randomHex(24)}`;
+    const user = commitAuthenticatedUser(
+      { name: rec.name, email: rec.email, avatar: '', authProvider: 'local' },
+      token,
+      rememberMe
+    );
+    return { ok: true, user };
+  }
+
   async function init() {
     if (initialized) return getCapabilities();
     if (hasFirebaseConfig()) {
@@ -159,11 +323,16 @@
       }
     }
 
-    activeProvider = 'backend';
+    backendCaps.reachable = false;
     const base = getApiBase();
     if (base) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 1400) : null;
       try {
-        const res = await fetch(`${base}/api/auth/config`, { method: 'GET' });
+        const res = await fetch(`${base}/api/auth/config`, {
+          method: 'GET',
+          signal: controller ? controller.signal : undefined
+        });
         const ct = res.headers.get('content-type') || '';
         if (res.ok && ct.includes('application/json')) {
           const data = await res.json();
@@ -177,8 +346,12 @@
         }
       } catch (_err) {
         backendCaps.reachable = false;
+      } finally {
+        if (timer) clearTimeout(timer);
       }
     }
+
+    activeProvider = backendCaps.reachable ? 'backend' : 'local';
     initialized = true;
     return getCapabilities();
   }
@@ -243,16 +416,21 @@
       }
     }
 
-    const res = await apiRequest('/api/auth/login', {
-      method: 'POST',
-      body: { email: cleanEmail, password: pwd, rememberMe: Boolean(rememberMe) }
-    });
-    if (!res.ok || !res.user) {
-      return { ok: false, code: res.code, error: res.error || 'Sign in failed.' };
+    if (activeProvider === 'backend') {
+      const res = await apiRequest('/api/auth/login', {
+        method: 'POST',
+        body: { email: cleanEmail, password: pwd, rememberMe: Boolean(rememberMe) }
+      });
+      if (!res.networkError) {
+        if (!res.ok || !res.user) {
+          return { ok: false, code: res.code, error: res.error || 'Sign in failed.' };
+        }
+        const user = commitAuthenticatedUser(res.user, res.token, rememberMe);
+        return { ok: true, user };
+      }
     }
 
-    const user = commitAuthenticatedUser(res.user, res.token, rememberMe);
-    return { ok: true, user };
+    return localSignIn({ email: cleanEmail, password: pwd, rememberMe });
   }
 
   async function signUp({ name, email, password, confirmPassword, rememberMe = true }) {
@@ -300,16 +478,21 @@
       }
     }
 
-    const res = await apiRequest('/api/auth/register', {
-      method: 'POST',
-      body: { name: cleanName, email: cleanEmail, password: pwd, rememberMe: Boolean(rememberMe) }
-    });
-    if (!res.ok || !res.user) {
-      return { ok: false, code: res.code, error: res.error || 'Account creation failed.' };
+    if (activeProvider === 'backend') {
+      const res = await apiRequest('/api/auth/register', {
+        method: 'POST',
+        body: { name: cleanName, email: cleanEmail, password: pwd, rememberMe: Boolean(rememberMe) }
+      });
+      if (!res.networkError) {
+        if (!res.ok || !res.user) {
+          return { ok: false, code: res.code, error: res.error || 'Account creation failed.' };
+        }
+        const user = commitAuthenticatedUser(res.user, res.token, rememberMe);
+        return { ok: true, user };
+      }
     }
 
-    const user = commitAuthenticatedUser(res.user, res.token, rememberMe);
-    return { ok: true, user };
+    return localSignUp({ name: cleanName, email: cleanEmail, password: pwd, rememberMe });
   }
 
   function loadGoogleIdentityScript() {
@@ -449,12 +632,27 @@
       return { authenticated: false, user: null };
     }
 
+    if (activeProvider === 'local' || String(localSession.token).startsWith('local_')) {
+      const vault = loadLocalVault();
+      const rec = vault[Store.normalizeEmail(localSession.email)];
+      if (!rec) {
+        Store.logoutUser();
+        return { authenticated: false, user: null };
+      }
+      const synced = commitAuthenticatedUser(
+        { name: rec.name, email: rec.email, avatar: rec.avatar || '', authProvider: 'local' },
+        localSession.token,
+        localSession.rememberMe
+      );
+      return { authenticated: true, user: synced };
+    }
+
     const res = await apiRequest('/api/auth/me', {
       method: 'GET',
       headers: { Authorization: `Bearer ${localSession.token}` }
     });
     if (res.networkError) {
-      // Offline PWA fallback only if session structure is valid locally and backend unreachable
+      // Offline PWA fallback when session structure is valid locally and backend unreachable
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         return { authenticated: true, user: Store.getCurrentUser() };
       }
@@ -495,6 +693,14 @@
         }
         return { ok: false, error: mapFirebaseError(err) };
       }
+    }
+
+    if (activeProvider === 'local') {
+      return {
+        ok: false,
+        error:
+          'Password reset emails require Firebase Authentication (js/auth-config.js) or the Hasatz backend server with SMTP configured.'
+      };
     }
 
     const res = await apiRequest('/api/auth/forgot-password', {

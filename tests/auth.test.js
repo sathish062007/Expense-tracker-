@@ -256,6 +256,50 @@ async function test(name, fn) {
       assert.strictEqual(PrivacyLock.shouldLockBeforeOpen('lock@hasatz.in'), true);
       assert.strictEqual(PrivacyLock.shouldLockBeforeOpen('other@hasatz.in'), false);
     });
+
+    await test('falls back to salted PBKDF2 local vault on static hosts and migrates legacy accounts', async () => {
+      const mem = {
+        hasatz_expense_v2_users: JSON.stringify({
+          'legacy@hasatz.in': { name: 'Legacy User', email: 'legacy@hasatz.in', passcode: 'OldPass123' }
+        })
+      };
+      global.localStorage = {
+        getItem: (k) => (Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null),
+        setItem: (k, v) => { mem[k] = String(v); },
+        removeItem: (k) => { delete mem[k]; }
+      };
+      global.sessionStorage = {
+        getItem: () => null,
+        setItem: () => {},
+        removeItem: () => {}
+      };
+      global.HasatzConstants = require('../js/constants');
+      global.HasatzStorage = require('../js/storage');
+      global.HASATZ_AUTH_CONFIG = { firebase: {}, authApiBaseUrl: '', googleClientId: '' };
+      const AuthClient = require('../js/auth-service');
+
+      // Migrates legacy passcode cleanly without keeping plain text
+      const migRes = await AuthClient.signIn({ email: 'legacy@hasatz.in', password: 'OldPass123', rememberMe: true });
+      assert.strictEqual(migRes.ok, true);
+      assert.strictEqual(migRes.user.email, 'legacy@hasatz.in');
+      assert.ok(!mem.hasatz_expense_v2_users.includes('OldPass123'), 'Legacy plain passcode must be removed');
+      assert.ok(mem.hasatz_expense_v2_auth_vault.includes('pbkdf2:'));
+
+      // New Create Account on static host stores salted PBKDF2 hash and verifies session
+      const regRes = await AuthClient.signUp({
+        name: 'Sathish Mobile',
+        email: 'sathish2871@gmail.com',
+        password: 'Hasatz@2026',
+        confirmPassword: 'Hasatz@2026',
+        rememberMe: true
+      });
+      assert.strictEqual(regRes.ok, true);
+      assert.ok(!mem.hasatz_expense_v2_auth_vault.includes('Hasatz@2026'));
+
+      const sessionCheck = await AuthClient.verifySession();
+      assert.strictEqual(sessionCheck.authenticated, true);
+      assert.strictEqual(sessionCheck.user.email, 'sathish2871@gmail.com');
+    });
   } finally {
     await new Promise((resolve) => server.close(resolve));
     fs.rmSync(tmpDir, { recursive: true, force: true });

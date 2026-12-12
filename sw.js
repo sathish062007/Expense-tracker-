@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hasatz-expense-v6';
+const CACHE_NAME = 'hasatz-expense-v7';
 
 const PRECACHE_ASSETS = [
   './',

@@ -326,6 +326,12 @@
           setAuthMode('signin');
           document.getElementById('authEmailInput').value = email;
           showBoxError('authErrorBox', 'An account with this email already exists. Please sign in.');
+        } else if (result.code === 'NOT_FOUND' && authMode === 'signin') {
+          setAuthMode('signup');
+          document.getElementById('authEmailInput').value = email;
+          showBoxError('authErrorBox', 'New email on this device — enter your Full Name above to create your account.');
+          const nameEl = document.getElementById('authNameInput');
+          if (nameEl) nameEl.focus();
         }
         return;
       }
