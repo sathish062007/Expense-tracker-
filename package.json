@@ -4,15 +4,18 @@
   "private": true,
   "description": "HASATZ EXPENSE — Personal Indian Rupee (₹) Monthly Expense Tracker (PWA + Android Capacitor)",
   "scripts": {
+    "start": "node server/app-server.js",
     "build": "node scripts/build-web.js",
     "cap:sync": "node scripts/build-web.js --clean-android && npx cap sync android",
     "cap:open": "npx cap open android",
-    "test": "node tests/upi-scan-pay.test.js"
+    "test": "node tests/upi-scan-pay.test.js && node tests/auth.test.js",
+    "test:auth": "node tests/auth.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0",
     "jsqr": "^1.4.0",
+    "nodemailer": "^10.6.6",
     "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {

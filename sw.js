@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hasatz-expense-v4';
+const CACHE_NAME = 'hasatz-expense-v6';
 
 const PRECACHE_ASSETS = [
   './',
@@ -9,6 +9,10 @@ const PRECACHE_ASSETS = [
   './css/responsive.css',
   './js/constants.js',
   './js/storage.js',
+  './js/auth-config.js',
+  './js/auth-service.js',
+  './js/auth-ui.js',
+  './js/privacy-lock.js',
   './js/vendor/jsqr.js',
   './js/vendor/qrcode.js',
   './js/upi.js',
@@ -51,6 +55,7 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return;
 
   event.respondWith(
     fetch(req)

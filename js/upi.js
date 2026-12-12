@@ -227,6 +227,7 @@
     const sign = (params.get('sign') || '').trim();
     const orgid = sanitizeDisplayText(params.get('orgid'), 20);
     const mode = sanitizeDisplayText(params.get('mode'), 12);
+    const purpose = sanitizeDisplayText(params.get('purpose'), 12);
 
     const suggestedCategory = categorizeMerchant({
       merchantName,
@@ -247,7 +248,10 @@
         qrAmount,
         minAmount,
         qrTxnRef,
+        sign,
+        orgid,
         mode,
+        purpose,
         isSignedQr: Boolean(sign && orgid),
         suggestedCategory
       }
@@ -326,13 +330,32 @@
     return `HSZ${ts}${rand}`.slice(0, 35);
   }
 
+  function encodeNpciQueryParams(pairs) {
+    return pairs
+      .filter(([, v]) => v !== undefined && v !== null && String(v) !== '')
+      .map(([k, v]) => {
+        // Keep @ unencoded inside pa so all Indian UPI apps (GPay/PhonePe/Paytm/BHIM) parse bank details & am reliably
+        if (k === 'pa') {
+          return `pa=${encodeURIComponent(String(v)).replace(/%40/g, '@')}`;
+        }
+        // Encode spaces as %20 (never '+') per NPCI UPI Linking Spec
+        return `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`;
+      })
+      .join('&');
+  }
+
   function buildPaymentUri({
     merchantUpiId,
     merchantName,
     amount,
     orderRef,
+    includeOrderRef = true,
     note,
     mcc,
+    sign,
+    orgid,
+    mode,
+    purpose,
     schemePrefix
   }) {
     if (!isValidUpiId(merchantUpiId)) {
@@ -344,23 +367,35 @@
     const cleanRef = sanitizeDisplayText(orderRef || generateOrderRef(), 35).replace(/[^a-zA-Z0-9]/g, '');
     const cleanName = sanitizeDisplayText(merchantName, 80) || deriveMerchantNameFromVpa(merchantUpiId);
     const cleanNote = sanitizeDisplayText(note || `Payment via Hasatz`, 80);
+    const hasSignedMerchantMeta = Boolean(sign && orgid);
 
-    const search = new URLSearchParams();
-    search.set('pa', String(merchantUpiId).trim());
-    search.set('pn', cleanName);
-    search.set('tr', cleanRef);
-    search.set('tn', cleanNote);
-    search.set('am', amtCheck.amount.toFixed(2));
-    search.set('cu', 'INR');
-    if (MCC_REGEX.test(String(mcc || '').trim())) {
-      search.set('mc', String(mcc).trim());
+    const pairs = [
+      ['pa', String(merchantUpiId).trim()],
+      ['pn', cleanName],
+      ['am', amtCheck.amount.toFixed(2)],
+      ['cu', 'INR'],
+      ['tn', cleanNote]
+    ];
+
+    if (includeOrderRef && cleanRef) {
+      pairs.push(['tr', cleanRef]);
+    }
+    if ((hasSignedMerchantMeta || includeOrderRef) && MCC_REGEX.test(String(mcc || '').trim())) {
+      pairs.push(['mc', String(mcc).trim()]);
+    }
+    if (hasSignedMerchantMeta) {
+      if (mode) pairs.push(['mode', mode]);
+      if (purpose) pairs.push(['purpose', purpose]);
+      pairs.push(['orgid', orgid]);
+      pairs.push(['sign', sign]);
     }
 
+    const queryString = encodeNpciQueryParams(pairs);
     const prefix = schemePrefix || 'upi://pay';
     return {
       ok: true,
-      uri: `${prefix}?${search.toString()}`,
-      standardUri: `upi://pay?${search.toString()}`,
+      uri: `${prefix}?${queryString}`,
+      standardUri: `upi://pay?${queryString}`,
       orderRef: cleanRef,
       amount: amtCheck.amount
     };
@@ -436,6 +471,8 @@
 
     let status = 'UNKNOWN';
     if (normStatus === 'SUCCESS' || normStatus === 'COMPLETED') {
+      status = 'SUCCESS';
+    } else if (data.resultCode === -1 && responseCode === '00' && primaryRef) {
       status = 'SUCCESS';
     } else if (normStatus === 'FAILURE' || normStatus === 'FAILED' || normStatus === 'DECLINED') {
       status = 'FAILED';

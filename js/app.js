@@ -59,64 +59,12 @@
   };
 
   /* ------------------------------------------------------------------------
-     Auth Screen & Session Gating
+     Auth Screen & Session Gating (Protected Dashboard Route Guard)
      ------------------------------------------------------------------------ */
-  function setAuthMode(mode) {
-    state.authMode = mode;
-    const nameGroup = document.getElementById('authNameGroup');
-    const nameInput = document.getElementById('authNameInput');
-    const submitBtn = document.getElementById('authSubmitBtn');
-    const hintEl = document.getElementById('authSwitchHint');
-    const errorEl = document.getElementById('authErrorBox');
-
-    if (errorEl) {
-      errorEl.textContent = '';
-      errorEl.classList.remove('visible');
-    }
-
-    document.querySelectorAll('.auth-tab-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.getAttribute('data-auth-mode') === mode);
-    });
-
-    if (mode === 'signup') {
-      nameGroup.classList.remove('is-hidden');
-      nameInput.required = true;
-      submitBtn.textContent = 'Create Account & Start Tracking';
-      hintEl.innerHTML = 'Already have an email account? <button type="button" class="auth-link-btn" id="authQuickSwitchBtn">Sign in instead</button>';
-    } else {
-      nameGroup.classList.add('is-hidden');
-      nameInput.required = false;
-      submitBtn.textContent = 'Sign In with Email';
-      hintEl.innerHTML = 'New to HASATZ EXPENSE? <button type="button" class="auth-link-btn" id="authQuickSwitchBtn">Create an account</button>';
-    }
-
-    const switchBtn = document.getElementById('authQuickSwitchBtn');
-    if (switchBtn) {
-      switchBtn.addEventListener('click', () => {
-        setAuthMode(state.authMode === 'signin' ? 'signup' : 'signin');
-      });
-    }
-  }
-
-  function showAuthError(msg) {
-    const errorEl = document.getElementById('authErrorBox');
-    if (!errorEl) return;
-    errorEl.textContent = msg;
-    errorEl.classList.add('visible');
-  }
-
-  function unlockAppForUser(user) {
-    state.currentUser = user;
-    const bundle = Store.loadUserBundle(user.email);
-    state.transactions = bundle.transactions;
-    state.budgets = bundle.budgets;
-    state.activeMonth = bundle.activeMonth;
-
-    document.getElementById('authScreen').classList.add('is-hidden');
-    document.getElementById('appShell').classList.remove('is-hidden');
-
+  function revealDashboardAfterPrivacy(user) {
     UI.renderUserProfile(user);
-    switchView('dashboard');
+    switchView(state.activeView || 'dashboard');
+    applyLaunchIntentFromURL();
     if (global.HasatzScanPay) {
       global.HasatzScanPay.onUserUnlocked();
     }
@@ -127,6 +75,29 @@
         global.HasatzContacts.render();
       }
     }
+    if (global.HasatzPrivacyLock && typeof global.HasatzPrivacyLock.syncSettingsUI === 'function') {
+      global.HasatzPrivacyLock.syncSettingsUI();
+    }
+  }
+
+  function unlockAppForUser(user, opts = {}) {
+    state.currentUser = user;
+    const bundle = Store.loadUserBundle(user.email);
+    state.transactions = bundle.transactions;
+    state.budgets = bundle.budgets;
+    state.activeMonth = bundle.activeMonth;
+
+    document.getElementById('authScreen').classList.add('is-hidden');
+    document.getElementById('appShell').classList.remove('is-hidden');
+
+    const lock = global.HasatzPrivacyLock;
+    if (!opts.isFreshLogin && lock && typeof lock.shouldLockBeforeOpen === 'function' && lock.shouldLockBeforeOpen(user.email)) {
+      document.title = 'Unlock — HASATZ EXPENSE';
+      lock.lockNow();
+      return;
+    }
+
+    revealDashboardAfterPrivacy(user);
   }
 
   function lockAppToAuth() {
@@ -134,34 +105,10 @@
     state.transactions = [];
     document.getElementById('appShell').classList.add('is-hidden');
     document.getElementById('authScreen').classList.remove('is-hidden');
-    document.getElementById('authForm').reset();
-    setAuthMode('signin');
-  }
-
-  function handleAuthSubmit(e) {
-    e.preventDefault();
-    const name = document.getElementById('authNameInput').value;
-    const email = document.getElementById('authEmailInput').value;
-    const passcode = document.getElementById('authPassInput').value;
-
-    const result =
-      state.authMode === 'signup'
-        ? Store.registerUser({ name, email, passcode })
-        : Store.loginUser({ email, passcode });
-
-    if (!result.ok) {
-      showAuthError(result.error);
-      if (result.code === 'NOT_FOUND') {
-        setAuthMode('signup');
-        document.getElementById('authEmailInput').value = email;
-        showAuthError('Email not registered yet — enter your name below to create your account.');
-        document.getElementById('authNameInput').focus();
-      }
-      return;
+    document.title = 'Sign In — HASATZ EXPENSE';
+    if (global.HasatzAuthUI && typeof global.HasatzAuthUI.showMainLogin === 'function') {
+      global.HasatzAuthUI.showMainLogin();
     }
-
-    unlockAppForUser(result.user);
-    UI.showToast(`Signed in as ${result.user.email}`, 'success');
   }
 
   function persistCurrentBundle() {
@@ -443,7 +390,11 @@
   }
 
   function switchView(viewId) {
-    if (!state.currentUser || !VIEW_META[viewId]) return;
+    if (!state.currentUser) {
+      lockAppToAuth();
+      return;
+    }
+    if (!VIEW_META[viewId]) return;
     state.activeView = viewId;
 
     document.querySelectorAll('.view-section').forEach((sec) => {
@@ -787,8 +738,12 @@
     UI.showToast(`Exported ${exportList.length} records to CSV`, 'success');
   }
 
-  function handleLogout() {
-    Store.logoutUser();
+  async function handleLogout() {
+    if (global.HasatzAuthService && typeof global.HasatzAuthService.signOut === 'function') {
+      await global.HasatzAuthService.signOut();
+    } else {
+      Store.logoutUser();
+    }
     lockAppToAuth();
     UI.showToast('Signed out securely', 'info');
   }
@@ -963,11 +918,7 @@
      Event Binding & Init
      ------------------------------------------------------------------------ */
   function bindEvents() {
-    // Auth Tabs & Form
-    document.querySelectorAll('.auth-tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setAuthMode(btn.getAttribute('data-auth-mode')));
-    });
-    document.getElementById('authForm').addEventListener('submit', handleAuthSubmit);
+    // Auth Theme Toggle (Auth forms wired by HasatzAuthUI)
     document.getElementById('authThemeToggleBtn').addEventListener('click', toggleTheme);
 
     // Logout Button
@@ -1457,12 +1408,11 @@
     }
   }
 
-  function init() {
+  async function init() {
     applyTheme(Store.loadTheme());
     applyPopupTheme(Store.loadPopupTheme());
     renderModalStaticControls();
     populateHistoryFilters();
-    setAuthMode('signin');
     bindEvents();
     if (global.HasatzScanPay) {
       global.HasatzScanPay.init({
@@ -1485,12 +1435,44 @@
     updateInstallAppUI();
     registerServiceWorker();
 
-    const user = Store.getCurrentUser();
-    if (user) {
-      unlockAppForUser(user);
-      applyLaunchIntentFromURL();
+    if (global.HasatzPrivacyLock) {
+      global.HasatzPrivacyLock.init({
+        getCurrentUser: () => state.currentUser,
+        shouldSuppressResumeLock: () => {
+          if (!state.currentUser) return false;
+          if (Store.getActiveUpiIntent(state.currentUser.email)) return true;
+          const scanModal = document.getElementById('scanPayModalBackdrop');
+          if (scanModal && scanModal.classList.contains('open')) return true;
+          const cropModal = document.getElementById('avatarCropModalBackdrop');
+          if (cropModal && cropModal.classList.contains('open')) return true;
+          return false;
+        },
+        onUnlocked: () => {
+          if (state.currentUser) revealDashboardAfterPrivacy(state.currentUser);
+        },
+        onSignOutRequested: () => {
+          handleLogout();
+        }
+      });
+    }
+
+    if (global.HasatzAuthUI && typeof global.HasatzAuthUI.init === 'function') {
+      const authResult = await global.HasatzAuthUI.init({
+        onAuthenticated: (user) => unlockAppForUser(user, { isFreshLogin: true }),
+        onSignedOut: lockAppToAuth
+      });
+      if (!authResult.resetFlowActive && authResult.authenticated && authResult.user) {
+        unlockAppForUser(authResult.user, { isFreshLogin: false });
+      } else if (!authResult.resetFlowActive) {
+        lockAppToAuth();
+      }
     } else {
-      lockAppToAuth();
+      const user = Store.getCurrentUser();
+      if (user) {
+        unlockAppForUser(user, { isFreshLogin: false });
+      } else {
+        lockAppToAuth();
+      }
     }
   }
 

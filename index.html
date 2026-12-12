@@ -23,9 +23,17 @@
 </head>
 <body>
   <!-- ======================================================================
-       VIEW 0: CUTE & PREMIUM EMAIL LOGIN SCREEN
+       VIEW 0: ANIMATED 3D ROBOT LOGIN & AUTHENTICATION SCREEN
        ====================================================================== -->
   <section id="authScreen" class="auth-screen" aria-label="Sign in to HASATZ EXPENSE">
+    <!-- Subtle Ambient Floating Leaves & Financial Accents -->
+    <div class="auth-bg-decor" aria-hidden="true">
+      <svg class="decor-leaf leaf-1" viewBox="0 0 64 64" fill="none"><path d="M54 10C30 10 14 26 14 50C38 50 54 34 54 10Z" fill="#10B981" fill-opacity="0.16"/><path d="M14 50C26 38 38 26 54 10" stroke="#064E3B" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="decor-leaf leaf-2" viewBox="0 0 64 64" fill="none"><path d="M10 14C34 14 50 30 50 54C26 54 10 38 10 14Z" fill="#064E3B" fill-opacity="0.10"/><path d="M50 54C38 42 26 30 10 14" stroke="#10B981" stroke-opacity="0.24" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="decor-blur-orb orb-1"></span>
+      <span class="decor-blur-orb orb-2"></span>
+    </div>
+
     <div class="auth-topbar-util">
       <button type="button" id="authThemeToggleBtn" class="icon-btn" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z" fill="currentColor" fill-opacity="0.18"/><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z"/><path d="M17.5 4.5v2M16.5 5.5h2"/></svg>
@@ -34,45 +42,169 @@
     </div>
 
     <div class="auth-card">
+      <!-- LEFT / TOP SHOWCASE STAGE: Logo + Cute 3D Robot Mascot + Financial Animations -->
       <div class="auth-showcase">
         <div class="auth-brand-row">
           <div class="brand-logo"><img src="assets/logo.jpg" alt="HASATZ EXPENSE Logo" class="brand-logo-img" /></div>
           <div class="brand-text">
             <span class="brand-name">HASATZ EXPENSE</span>
-            <span class="brand-tagline">Personal INR Finance Ledger</span>
+            <span class="brand-tagline">Smart INR Finance Companion</span>
           </div>
         </div>
 
-        <div class="auth-illustration-wrap">
-          <svg class="auth-cute-svg" viewBox="0 0 220 165" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="18" y="24" width="184" height="122" rx="18" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
-            <rect x="34" y="14" width="84" height="58" rx="10" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
-            <line x1="46" y1="29" x2="88" y2="29" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
-            <line x1="46" y1="40" x2="104" y2="40" stroke="#6EE7B7" stroke-width="3" stroke-linecap="round"/>
-            <line x1="46" y1="51" x2="76" y2="51" stroke="#6EE7B7" stroke-width="3" stroke-linecap="round"/>
+        <div class="auth-robot-stage" id="authRobotStage">
+          <!-- Floating Rupee Coins -->
+          <div class="float-coin coin-1" aria-hidden="true"><span>₹</span></div>
+          <div class="float-coin coin-2" aria-hidden="true"><span>₹</span></div>
 
-            <rect x="46" y="48" width="128" height="84" rx="18" fill="#0F766E"/>
-            <rect x="46" y="48" width="128" height="22" rx="12" fill="#14B8A6"/>
-            <rect x="136" y="78" width="46" height="28" rx="12" fill="#2DD4BF" stroke="#0F172A" stroke-width="2.5"/>
-            <circle cx="151" cy="92" r="4.5" fill="#FEF3C7"/>
+          <!-- Floating Animated Mini Financial Chart Card -->
+          <div class="float-widget widget-chart" aria-hidden="true">
+            <div class="widget-mini-label">Savings</div>
+            <div class="mini-bars">
+              <span class="mbar b1"></span>
+              <span class="mbar b2"></span>
+              <span class="mbar b3"></span>
+              <span class="mbar b4"></span>
+            </div>
+          </div>
 
-            <circle cx="84" cy="88" r="4" fill="#FFFFFF"/>
-            <circle cx="110" cy="88" r="4" fill="#FFFFFF"/>
-            <circle cx="77" cy="96" r="4.5" fill="#FDA4AF" fill-opacity="0.8"/>
-            <circle cx="117" cy="96" r="4.5" fill="#FDA4AF" fill-opacity="0.8"/>
-            <path d="M90 96C92.5 101 101.5 101 104 96" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- Floating Animated Wallet & Calculator Icons -->
+          <div class="float-widget widget-wallet" aria-hidden="true" title="Smart Wallet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M16 12h5v3h-5a1.5 1.5 0 0 1 0-3Z"/><path d="M6 6V5a2 2 0 0 1 2-2h9"/></svg>
+          </div>
+          <div class="float-widget widget-calc" aria-hidden="true" title="Expense Calculator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><rect x="8" y="6" width="8" height="3.5" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg>
+          </div>
 
-            <circle cx="164" cy="38" r="21" fill="#FDE68A" stroke="#F59E0B" stroke-width="2.5"/>
-            <circle cx="164" cy="38" r="15" fill="#FEF3C7"/>
-            <text x="164" y="44" text-anchor="middle" fill="#B45309" font-family="Space Grotesk, Manrope, sans-serif" font-size="18" font-weight="700">₹</text>
-
-            <circle cx="34" cy="122" r="4" fill="#5EEAD4"/>
-            <circle cx="188" cy="116" r="3.5" fill="#FDE68A"/>
+          <!-- Cute Floating Leaf inside Stage -->
+          <svg class="stage-leaf" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <path d="M34 6C19 6 8 17 8 32C23 32 34 21 34 6Z" fill="#BEF264" fill-opacity="0.32"/>
+            <path d="M8 32L32 8" stroke="#A7F3D0" stroke-opacity="0.65" stroke-width="1.6" stroke-linecap="round"/>
           </svg>
 
-          <div class="auth-showcase-caption">Track every rupee with clarity</div>
+          <!-- Cute 3D-Styled Finance Robot Mascot ("HasaBot") -->
+          <div id="hasatzRobot" class="hasatz-robot is-waving" role="img" aria-label="Cute Hasatz finance robot mascot">
+            <svg class="robot-svg" viewBox="0 0 220 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="rbHeadGrad" cx="38%" cy="28%" r="72%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="60%" stop-color="#ECFDF5"/>
+                  <stop offset="100%" stop-color="#A7F3D0"/>
+                </radialGradient>
+                <linearGradient id="rbBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF"/>
+                  <stop offset="55%" stop-color="#D1FAE5"/>
+                  <stop offset="100%" stop-color="#6EE7B7"/>
+                </linearGradient>
+                <linearGradient id="rbVisorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#042F24"/>
+                  <stop offset="55%" stop-color="#064E3B"/>
+                  <stop offset="100%" stop-color="#0F172A"/>
+                </linearGradient>
+                <linearGradient id="rbMintTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34D399"/>
+                  <stop offset="100%" stop-color="#059669"/>
+                </linearGradient>
+                <radialGradient id="rbShadowGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#022C22" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#022C22" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Ground Shadow -->
+              <ellipse class="robot-floor-shadow" cx="110" cy="194" rx="52" ry="10" fill="url(#rbShadowGrad)"/>
+
+              <g class="robot-float-group">
+                <!-- Left Arm (raises up smoothly for privacy shield when typing password) -->
+                <g class="robot-arm robot-arm-left" id="robotLeftArm">
+                  <path d="M58 134 C40 138, 36 154, 48 164" stroke="url(#rbMintTrim)" stroke-width="11" stroke-linecap="round"/>
+                  <circle cx="48" cy="164" r="9.5" fill="url(#rbHeadGrad)" stroke="#059669" stroke-width="2"/>
+                </g>
+
+                <!-- Right Arm (waves on load & raises up for privacy shield) -->
+                <g class="robot-arm robot-arm-right" id="robotRightArm">
+                  <path d="M162 134 C180 124, 188 104, 178 90" stroke="url(#rbMintTrim)" stroke-width="11" stroke-linecap="round"/>
+                  <circle cx="178" cy="88" r="9.5" fill="url(#rbHeadGrad)" stroke="#059669" stroke-width="2"/>
+                  <path d="M174 88 L178 82 M179 88 L183 83" stroke="#10B981" stroke-width="1.8" stroke-linecap="round"/>
+                </g>
+
+                <!-- Cute 3D Rounded Body -->
+                <rect x="64" y="122" width="92" height="58" rx="28" fill="url(#rbBodyGrad)" stroke="#FFFFFF" stroke-width="2"/>
+                <!-- Chest Emblem (Mint Wallet Core with ₹) -->
+                <rect x="88" y="136" width="44" height="28" rx="11" fill="#064E3B" stroke="#6EE7B7" stroke-width="1.6"/>
+                <circle cx="110" cy="150" r="9.5" fill="#10B981" fill-opacity="0.25"/>
+                <text x="110" y="155" text-anchor="middle" fill="#BEF264" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="800">₹</text>
+
+                <!-- Neck Connector -->
+                <rect x="97" y="112" width="26" height="14" rx="7" fill="#065F46"/>
+
+                <!-- Robot Head Group (subtly tilts toward cursor) -->
+                <g class="robot-head-group" id="robotHeadGroup">
+                  <!-- Antenna -->
+                  <line x1="110" y1="36" x2="110" y2="20" stroke="#A7F3D0" stroke-width="4" stroke-linecap="round"/>
+                  <circle class="robot-antenna-bulb" cx="110" cy="16" r="7.5" fill="#BEF264" stroke="#FFFFFF" stroke-width="2"/>
+
+                  <!-- Ear Pods -->
+                  <rect x="44" y="64" width="14" height="30" rx="7" fill="url(#rbMintTrim)"/>
+                  <rect x="162" y="64" width="14" height="30" rx="7" fill="url(#rbMintTrim)"/>
+
+                  <!-- Main 3D Rounded Head -->
+                  <rect x="52" y="34" width="116" height="86" rx="38" fill="url(#rbHeadGrad)" stroke="#FFFFFF" stroke-width="2.5"/>
+                  <!-- Glossy Top Highlight -->
+                  <ellipse cx="92" cy="46" rx="28" ry="6.5" fill="#FFFFFF" fill-opacity="0.8"/>
+
+                  <!-- Face Visor Screen -->
+                  <rect x="64" y="50" width="92" height="54" rx="22" fill="url(#rbVisorGrad)" stroke="#10B981" stroke-width="2"/>
+                  <!-- Visor Glass Reflection -->
+                  <path d="M74 58 C88 53, 114 53, 134 57" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="3" stroke-linecap="round"/>
+
+                  <!-- Tracking Pupils Group -->
+                  <g class="robot-eye-pupils" id="robotEyePupils">
+                    <!-- Left Eye -->
+                    <g class="robot-eye robot-eye-left">
+                      <ellipse cx="90" cy="73" rx="8" ry="9" fill="#34D399"/>
+                      <circle cx="91.5" cy="71.5" r="3.2" fill="#FFFFFF"/>
+                      <circle cx="87.5" cy="76.5" r="1.4" fill="#ECFDF5" fill-opacity="0.8"/>
+                    </g>
+                    <!-- Right Eye -->
+                    <g class="robot-eye robot-eye-right">
+                      <ellipse cx="130" cy="73" rx="8" ry="9" fill="#34D399"/>
+                      <circle cx="131.5" cy="71.5" r="3.2" fill="#FFFFFF"/>
+                      <circle cx="127.5" cy="76.5" r="1.4" fill="#ECFDF5" fill-opacity="0.8"/>
+                    </g>
+                  </g>
+
+                  <!-- Rosy Cheeks -->
+                  <ellipse cx="77" cy="85" rx="5.5" ry="3" fill="#FDA4AF" fill-opacity="0.55"/>
+                  <ellipse cx="143" cy="85" rx="5.5" ry="3" fill="#FDA4AF" fill-opacity="0.55"/>
+
+                  <!-- Smiling / Expressive Mouth -->
+                  <path id="robotMouth" class="robot-mouth" d="M101 87 C105 93, 115 93, 119 87" stroke="#BEF264" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+
+                <!-- Privacy Hands Overlay (Hidden normally, rises smoothly to cover eyes when entering password!) -->
+                <g class="robot-privacy-hands" id="robotPrivacyHands" aria-hidden="true">
+                  <g class="privacy-hand privacy-hand-left">
+                    <rect x="69" y="59" width="32" height="26" rx="12" fill="url(#rbHeadGrad)" stroke="#10B981" stroke-width="2"/>
+                    <line x1="78" y1="64" x2="78" y2="78" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="85" y1="63" x2="85" y2="79" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="92" y1="64" x2="92" y2="78" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                  <g class="privacy-hand privacy-hand-right">
+                    <rect x="119" y="59" width="32" height="26" rx="12" fill="url(#rbHeadGrad)" stroke="#10B981" stroke-width="2"/>
+                    <line x1="128" y1="64" x2="128" y2="78" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="135" y1="63" x2="135" y2="79" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="142" y1="64" x2="142" y2="78" stroke="#A7F3D0" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                </g>
+              </g>
+            </svg>
+            <div id="robotSpeechPill" class="robot-speech-pill">Hi! Ready to track ₹</div>
+          </div>
+
+          <div class="auth-showcase-caption">Meet HasaBot, your rupee buddy</div>
           <p class="auth-showcase-sub">
-            Sign in with your email to enter income &amp; expenses in Indian Rupees (₹), tag Essential vs Lifestyle spends, and analyse trends.
+            Track daily UPI spends, scan &amp; pay merchants, split with contacts, and grow savings effortlessly.
           </p>
         </div>
 
@@ -81,65 +213,229 @@
             <span class="auth-feature-check">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </span>
-            <span>100% Indian Rupee (₹ INR) ledger &amp; Lakh/Crore formatting</span>
+            <span>End-to-end salted encryption &amp; verified email recovery</span>
           </div>
           <div class="auth-feature-item">
             <span class="auth-feature-check">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </span>
-            <span>Private per-email storage — starts clean with zero fake entries</span>
-          </div>
-          <div class="auth-feature-item">
-            <span class="auth-feature-check">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </span>
-            <span>1-tap UPI presets, date-grouped ledger &amp; CSV export</span>
+            <span>Instant UPI Scan &amp; Pay + Smart Rupee Analytics</span>
           </div>
         </div>
       </div>
 
+      <!-- RIGHT / BOTTOM AUTH FORM PANEL -->
       <div class="auth-form-panel">
-        <h1 class="auth-heading">Welcome to HASATZ EXPENSE</h1>
-        <p class="auth-subheading">Enter your email address to unlock your expense tracker and analytics.</p>
+        <!-- View 1: Sign In / Create Account -->
+        <div id="authMainView" class="auth-subview">
+          <div class="auth-panel-header">
+            <h1 id="authHeadingTitle" class="auth-heading">Welcome Back</h1>
+            <p id="authHeadingSub" class="auth-subheading">Sign in to your HASATZ EXPENSE tracker securely.</p>
+          </div>
 
-        <div class="auth-mode-tabs" role="tablist" aria-label="Authentication Mode">
-          <button type="button" class="auth-tab-btn active" data-auth-mode="signin">Sign In</button>
-          <button type="button" class="auth-tab-btn" data-auth-mode="signup">Create Account</button>
+          <div class="auth-mode-tabs" role="tablist" aria-label="Authentication Mode">
+            <button type="button" class="auth-tab-btn active" data-auth-mode="signin">Sign In</button>
+            <button type="button" class="auth-tab-btn" data-auth-mode="signup">Create Account</button>
+          </div>
+
+          <form id="authForm" class="auth-form" novalidate>
+            <div id="authNameGroup" class="form-group is-hidden">
+              <label class="form-label" for="authNameInput">Full Name</label>
+              <div class="auth-input-wrap">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <input type="text" id="authNameInput" class="input-control" placeholder="e.g., Sathish Kumar" maxlength="60" autocomplete="name" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="authEmailInput">Email Address</label>
+              <div class="auth-input-wrap">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <input type="email" id="authEmailInput" class="input-control" placeholder="you@example.com" required autocomplete="email" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="authPassInput">Password</label>
+              <div class="auth-input-wrap has-toggle">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input type="password" id="authPassInput" class="input-control" placeholder="Enter your password" required minlength="8" autocomplete="current-password" />
+                <button type="button" id="authPassToggleBtn" class="auth-pass-toggle" aria-label="Show password" title="Show password">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-closed is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                </button>
+              </div>
+              <div id="signupStrengthWrap" class="auth-strength-wrap is-hidden">
+                <div class="auth-strength-bar"><span id="signupStrengthFill"></span></div>
+                <span id="signupStrengthLabel" class="auth-strength-label">Min 8 chars with letter &amp; number</span>
+              </div>
+            </div>
+
+            <div id="authConfirmPassGroup" class="form-group is-hidden">
+              <label class="form-label" for="authConfirmPassInput">Confirm Password</label>
+              <div class="auth-input-wrap has-toggle">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                <input type="password" id="authConfirmPassInput" class="input-control" placeholder="Re-enter password" autocomplete="new-password" />
+              </div>
+            </div>
+
+            <div id="authOptionsRow" class="auth-options-row">
+              <label class="auth-remember-label" for="authRememberCheckbox">
+                <input type="checkbox" id="authRememberCheckbox" class="auth-checkbox" checked />
+                <span>Remember me</span>
+              </label>
+              <button type="button" id="authForgotBtn" class="auth-text-action">Forgot Password?</button>
+            </div>
+
+            <div id="authErrorBox" class="auth-error-box" role="alert"></div>
+
+            <button type="submit" id="authSubmitBtn" class="btn btn-primary auth-submit-btn">
+              <span class="btn-label">Login</span>
+              <span class="btn-spinner is-hidden" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <div class="auth-divider"><span>or</span></div>
+
+          <button type="button" id="authGoogleBtn" class="btn auth-google-btn">
+            <svg class="google-mark" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-1.4 3.6-5.4 3.6-3.2 0-5.9-2.7-5.9-6s2.7-6 5.9-6c1.8 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.2 14.6 2.3 12 2.3 6.7 2.3 2.4 6.6 2.4 11.9s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12Z"/>
+              <path fill="#34A853" d="M3.4 15.8A9.6 9.6 0 0 0 12 21.5c2.6 0 4.8-.9 6.4-2.3l-3.1-2.4c-.8.6-1.9 1-3.3 1-2.6 0-4.8-1.7-5.6-4.1l-3 2.1Z"/>
+              <path fill="#FBBC05" d="M3.4 8.1a9.6 9.6 0 0 0 0 7.7l3-2.1a5.8 5.8 0 0 1 0-3.5l-3-2.1Z"/>
+              <path fill="#4285F4" d="M18.4 19.2c1.8-1.7 2.8-4.1 2.8-7.1 0-.6-.1-1.2-.2-1.9H12v3.9h5.4c-.3 1.3-1 2.4-2 3.1l3 2Z"/>
+            </svg>
+            <span class="btn-label">Continue with Google</span>
+            <span class="btn-spinner is-hidden" aria-hidden="true"></span>
+          </button>
+
+          <p id="authSwitchHint" class="auth-switch-hint"></p>
         </div>
 
-        <form id="authForm" class="auth-form" novalidate>
-          <div id="authNameGroup" class="form-group is-hidden">
-            <label class="form-label" for="authNameInput">Full Name</label>
-            <div class="auth-input-wrap">
-              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <input type="text" id="authNameInput" class="input-control" placeholder="e.g., Aarav Sharma" maxlength="60" />
+        <!-- View 2: Forgot Password Request -->
+        <div id="authForgotView" class="auth-subview is-hidden">
+          <div class="auth-back-row">
+            <button type="button" id="forgotBackBtn" class="auth-back-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              Back to Login
+            </button>
+          </div>
+          <div class="auth-recovery-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          </div>
+          <h2 class="auth-heading">Forgot your password?</h2>
+          <p class="auth-subheading">Enter your registered email address and we&rsquo;ll send you a secure single-use reset link.</p>
+
+          <form id="authForgotForm" class="auth-form" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="forgotEmailInput">Registered Email Address</label>
+              <div class="auth-input-wrap">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <input type="email" id="forgotEmailInput" class="input-control" placeholder="you@example.com" required autocomplete="email" />
+              </div>
             </div>
+
+            <div id="forgotErrorBox" class="auth-error-box" role="alert"></div>
+
+            <button type="submit" id="forgotSubmitBtn" class="btn btn-primary auth-submit-btn">
+              <span class="btn-label">Send Reset Link</span>
+              <span class="btn-spinner is-hidden" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- View 3: Forgot Password Email Sent Confirmation -->
+        <div id="authForgotSentView" class="auth-subview is-hidden">
+          <div class="auth-recovery-badge success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 13V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/><path d="m16 19 2 2 4-4"/></svg>
+          </div>
+          <h2 class="auth-heading">Check Your Inbox</h2>
+          <p id="forgotSentMessage" class="auth-sent-card">
+            We've sent a password reset link to your registered email address. Please check your inbox.
+          </p>
+          <p class="auth-subheading" style="margin-bottom:18px;">
+            Reset links are single-use and expire automatically for your security.
+          </p>
+
+          <div id="forgotSentErrorBox" class="auth-error-box" role="alert" style="margin-bottom:12px;"></div>
+
+          <div class="auth-recovery-actions">
+            <button type="button" id="resendResetEmailBtn" class="btn btn-primary auth-submit-btn">
+              <span class="btn-label">Resend Email</span>
+              <span class="btn-spinner is-hidden" aria-hidden="true"></span>
+            </button>
+            <button type="button" id="forgotSentBackBtn" class="btn btn-secondary auth-submit-btn">Back to Login</button>
+          </div>
+        </div>
+
+        <!-- View 4: Reset Password via Secure Token Link -->
+        <div id="authResetView" class="auth-subview is-hidden">
+          <div class="auth-back-row">
+            <button type="button" id="resetBackToLoginBtn" class="auth-back-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+              Back to Login
+            </button>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="authEmailInput">Email Address</label>
-            <div class="auth-input-wrap">
-              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              <input type="email" id="authEmailInput" class="input-control" placeholder="you@example.com" required autocomplete="email" />
-            </div>
+          <div id="resetVerifyingState" class="auth-verifying-box">
+            <span class="btn-spinner dark"></span>
+            <span>Verifying secure password reset link...</span>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="authPassInput">Password / 4-Digit PIN</label>
-            <div class="auth-input-wrap">
-              <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <input type="password" id="authPassInput" class="input-control" placeholder="Minimum 4 characters" required minlength="4" autocomplete="current-password" />
+          <div id="resetInvalidState" class="is-hidden">
+            <div class="auth-recovery-badge danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
             </div>
+            <h2 class="auth-heading">Reset Link Unavailable</h2>
+            <p id="resetInvalidMsg" class="auth-subheading">This password reset link is invalid or has expired.</p>
+            <button type="button" id="resetRequestNewBtn" class="btn btn-primary auth-submit-btn">Request a New Reset Link</button>
           </div>
 
-          <div id="authErrorBox" class="auth-error-box" role="alert"></div>
+          <form id="authResetForm" class="auth-form is-hidden" novalidate>
+            <h2 class="auth-heading">Reset Your Password</h2>
+            <p id="resetEmailSubtitle" class="auth-subheading">Choose a strong new password for your account.</p>
 
-          <button type="submit" id="authSubmitBtn" class="btn btn-primary auth-submit-btn">
-            Sign In with Email
-          </button>
-        </form>
+            <div class="form-group">
+              <label class="form-label" for="resetNewPassInput">New Password</label>
+              <div class="auth-input-wrap has-toggle">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <input type="password" id="resetNewPassInput" class="input-control" placeholder="Minimum 8 chars, letter + number" required minlength="8" autocomplete="new-password" />
+                <button type="button" id="resetNewPassToggleBtn" class="auth-pass-toggle" aria-label="Show new password">
+                  <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-closed is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                </button>
+              </div>
+              <div class="auth-strength-wrap">
+                <div class="auth-strength-bar"><span id="resetStrengthFill"></span></div>
+                <span id="resetStrengthLabel" class="auth-strength-label">Enter at least 8 characters</span>
+              </div>
+            </div>
 
-        <p id="authSwitchHint" class="auth-switch-hint"></p>
+            <div class="form-group">
+              <label class="form-label" for="resetConfirmPassInput">Confirm New Password</label>
+              <div class="auth-input-wrap has-toggle">
+                <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+                <input type="password" id="resetConfirmPassInput" class="input-control" placeholder="Confirm your new password" required minlength="8" autocomplete="new-password" />
+              </div>
+            </div>
+
+            <div id="resetErrorBox" class="auth-error-box" role="alert"></div>
+
+            <button type="submit" id="resetSubmitBtn" class="btn btn-primary auth-submit-btn">
+              <span class="btn-label">Update Password</span>
+              <span class="btn-spinner is-hidden" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        <!-- View 5: Password Changed Successfully -->
+        <div id="authResetSuccessView" class="auth-subview is-hidden">
+          <div class="auth-recovery-badge success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h2 class="auth-heading">Password Changed Successfully!</h2>
+          <p class="auth-subheading">Your new password has been saved securely. Redirecting you to the login screen...</p>
+          <button type="button" id="resetSuccessLoginBtn" class="btn btn-primary auth-submit-btn">Sign In Now</button>
+        </div>
       </div>
     </div>
   </section>
@@ -162,18 +458,23 @@
                 <p class="home-greeting-sub">Manage your budget and expenses &bull; <strong id="overviewMonthName">December 2026</strong></p>
               </div>
             </div>
-            <div class="month-switcher" role="group" aria-label="Select Month">
-              <button type="button" id="prevMonthBtn" class="month-nav-btn" title="Previous month" aria-label="Previous month">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 9 12l5.5-5.5"/></svg>
+            <div class="home-greeting-right">
+              <button type="button" id="homePrivacyLockBtn" class="home-privacy-btn" title="Set up Fingerprint / Privacy Password" aria-label="Privacy Lock">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" fill="currentColor" fill-opacity="0.14"/><rect x="9" y="10.5" width="6" height="5" rx="1.2"/><path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5"/></svg>
               </button>
-              <div class="month-display-btn" title="Pick a month">
-                <svg class="month-cal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3" fill="currentColor" fill-opacity="0.14"/><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
-                <span id="activeMonthLabel">Dec 2026</span>
-                <input type="month" id="monthPickerInput" class="month-input-hidden" aria-label="Choose month" />
+              <div class="month-switcher" role="group" aria-label="Select Month">
+                <button type="button" id="prevMonthBtn" class="month-nav-btn" title="Previous month" aria-label="Previous month">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 9 12l5.5-5.5"/></svg>
+                </button>
+                <div class="month-display-btn" title="Pick a month">
+                  <svg class="month-cal-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3" fill="currentColor" fill-opacity="0.14"/><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
+                  <span id="activeMonthLabel">Dec 2026</span>
+                  <input type="month" id="monthPickerInput" class="month-input-hidden" aria-label="Choose month" />
+                </div>
+                <button type="button" id="nextMonthBtn" class="month-nav-btn" title="Next month" aria-label="Next month">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17.5 15 12 9.5 6.5"/></svg>
+                </button>
               </div>
-              <button type="button" id="nextMonthBtn" class="month-nav-btn" title="Next month" aria-label="Next month">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 17.5 15 12 9.5 6.5"/></svg>
-              </button>
             </div>
           </div>
 
@@ -752,6 +1053,46 @@
             <article class="card">
               <div class="card-header">
                 <div class="card-title-group">
+                  <h3 class="card-title">App Privacy &amp; Fingerprint Lock</h3>
+                  <p id="privacyLockStatusDesc" class="card-subtitle">Protect your expenses with a Privacy Password &amp; Fingerprint before app opens.</p>
+                </div>
+                <span id="privacyLockStatusBadge" class="kpi-pill neutral">Off</span>
+              </div>
+
+              <div class="setting-row">
+                <div class="setting-info">
+                  <h4>Privacy Password / PIN Before Open</h4>
+                  <p>Require PIN or Fingerprint whenever opening HASATZ EXPENSE</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" id="configurePrivacyLockBtn" class="btn btn-primary btn-sm">Set Privacy Lock</button>
+                  <button type="button" id="privacyLockNowBtn" class="btn btn-secondary btn-sm is-hidden">Lock Now</button>
+                </div>
+              </div>
+
+              <div id="privacyLockBioSettingRow" class="setting-row is-hidden">
+                <div class="setting-info">
+                  <h4>Fingerprint / Biometric Unlock</h4>
+                  <p id="privacyBioCapabilityText">Use device fingerprint or biometric prompt before open</p>
+                </div>
+                <button type="button" id="privacyBioToggleBtn" class="btn btn-secondary btn-sm">Enable Fingerprint</button>
+              </div>
+
+              <div id="privacyLockResumeRow" class="setting-row is-hidden">
+                <div class="setting-info">
+                  <h4>Auto-Lock When Minimized</h4>
+                  <p>Re-lock if you leave Hasatz for a few seconds (paused during UPI payments)</p>
+                </div>
+                <select id="privacyResumeLockSelect" class="select-control" style="width:140px;">
+                  <option value="on">Enabled</option>
+                  <option value="off">Off</option>
+                </select>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-header">
+                <div class="card-title-group">
                   <h3 class="card-title">Data Backup &amp; Management</h3>
                   <p class="card-subtitle">Stored privately per email in your browser</p>
                 </div>
@@ -1127,6 +1468,7 @@
               <p class="pay-qr-caption">Scan with Google Pay, PhonePe, Paytm, or BHIM on your phone</p>
               <div class="pay-qr-quick-links">
                 <a id="directUpiLaunchLink" href="upi://pay" class="btn btn-secondary btn-sm">Open UPI App</a>
+                <a id="universalUpiLaunchLink" href="upi://pay" class="btn btn-secondary btn-sm is-hidden">Any UPI App</a>
                 <button type="button" id="copyUpiLinkBtn" class="btn btn-secondary btn-sm">Copy UPI Link</button>
               </div>
             </div>
@@ -1200,8 +1542,8 @@
             <div class="pay-reconcile-icon" id="reconcileIconWrap">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>
             </div>
-            <h4 id="reconcileTitle">Payment status unknown — confirm transaction</h4>
-            <p id="reconcileDesc">We could not verify settlement automatically with a payment provider. Check your UPI app before confirming.</p>
+            <h4 id="reconcileTitle">Confirm Your UPI Payment</h4>
+            <p id="reconcileDesc">Did your payment succeed in your UPI app? Tap below to save this expense to Hasatz.</p>
           </div>
 
           <div class="pay-receipt-card">
@@ -1229,7 +1571,7 @@
             <div class="manual-reconcile-actions">
               <button type="button" id="reconcileRefreshBtn" class="btn btn-secondary btn-sm">Refresh Status</button>
               <button type="button" id="reconcileRetryBtn" class="btn btn-secondary btn-sm">Retry Payment</button>
-              <button type="button" id="reconcileManualSaveBtn" class="btn btn-primary btn-sm">I Paid — Record Unverified</button>
+              <button type="button" id="reconcileManualSaveBtn" class="btn btn-primary btn-sm">Yes, I Paid — Add to Expenses</button>
             </div>
           </div>
 
@@ -1359,8 +1701,119 @@
   <div id="chartTooltip" class="chart-tooltip" role="status" aria-live="polite"></div>
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
+  <!-- ======================================================================
+       APP PRIVACY LOCK OVERLAY (Fingerprint / Biometric + Privacy Password)
+       ====================================================================== -->
+  <div id="privacyLockOverlay" class="privacy-lock-overlay is-hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="privacyLockHeading">
+    <div class="privacy-lock-card">
+      <div class="privacy-lock-brand">
+        <div class="brand-logo"><img src="assets/logo.jpg" alt="HASATZ EXPENSE" class="brand-logo-img" /></div>
+        <span class="privacy-lock-badge">App Locked</span>
+      </div>
+
+      <h2 id="privacyLockHeading" class="privacy-lock-title">Unlock HASATZ EXPENSE</h2>
+      <p id="privacyLockUserEmail" class="privacy-lock-user">Protected Account</p>
+
+      <button type="button" id="privacyLockBioBtn" class="privacy-bio-btn" title="Tap to unlock with fingerprint">
+        <span class="privacy-bio-ring" aria-hidden="true"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+        </svg>
+        <span>Tap for Fingerprint Unlock</span>
+      </button>
+
+      <form id="privacyLockForm" class="privacy-lock-form" novalidate>
+        <div class="auth-input-wrap has-toggle">
+          <svg class="auth-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" id="privacyLockPinInput" class="input-control privacy-pin-input" placeholder="Enter Privacy PIN / Password" autocomplete="off" />
+          <button type="button" id="privacyLockTogglePass" class="auth-pass-toggle" aria-label="Show privacy password">
+            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="eye-closed is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+          </button>
+        </div>
+
+        <div id="privacyLockKeypad" class="privacy-pin-keypad" aria-label="Numeric PIN Keypad">
+          <button type="button" data-pin-key="1">1</button>
+          <button type="button" data-pin-key="2">2</button>
+          <button type="button" data-pin-key="3">3</button>
+          <button type="button" data-pin-key="4">4</button>
+          <button type="button" data-pin-key="5">5</button>
+          <button type="button" data-pin-key="6">6</button>
+          <button type="button" data-pin-key="7">7</button>
+          <button type="button" data-pin-key="8">8</button>
+          <button type="button" data-pin-key="9">9</button>
+          <button type="button" data-pin-key="clear" class="key-action">Clear</button>
+          <button type="button" data-pin-key="0">0</button>
+          <button type="button" data-pin-key="back" class="key-action" aria-label="Backspace">&#9003;</button>
+        </div>
+
+        <div id="privacyLockError" class="auth-error-box" role="alert"></div>
+
+        <button type="submit" id="privacyLockUnlockBtn" class="btn btn-primary auth-submit-btn">Unlock Ledger</button>
+      </form>
+
+      <button type="button" id="privacyLockSignOutBtn" class="privacy-lock-signout">
+        Forgot Privacy Password? Sign out to switch account
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Configure Fingerprint & Privacy Password -->
+  <div id="privacySetupModalBackdrop" class="modal-backdrop" data-popup-kind="settings-security" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="privacySetupModalTitle">
+    <div class="modal-dialog modal-dialog-sm modal-dialog-elite">
+      <div class="modal-elite-header">
+        <div class="modal-elite-title-wrap">
+          <div class="modal-elite-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" fill="currentColor" fill-opacity="0.18"/><rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M10.5 10.5V9a1.5 1.5 0 0 1 3 0v1.5"/></svg>
+          </div>
+          <div>
+            <h3 id="privacySetupModalTitle" class="modal-title">Enable Fingerprint &amp; Privacy Lock</h3>
+            <p class="modal-elite-sub">Protect your balance &amp; expenses before opening</p>
+          </div>
+        </div>
+        <button type="button" id="closePrivacySetupBtn" class="modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="privacySetupForm" class="modal-elite-body" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="privacySetupPinInput">Privacy Password or 4-6 Digit PIN</label>
+          <input type="password" id="privacySetupPinInput" class="input-control" placeholder="Min 4 characters (e.g., 2580 or SecretPass)" minlength="4" maxlength="20" required autocomplete="new-password" />
+        </div>
+
+        <div class="form-group" style="margin-top:12px;">
+          <label class="form-label" for="privacySetupConfirmInput">Confirm Privacy Password / PIN</label>
+          <input type="password" id="privacySetupConfirmInput" class="input-control" placeholder="Re-enter privacy password" minlength="4" maxlength="20" required autocomplete="new-password" />
+        </div>
+
+        <label class="privacy-bio-toggle-card" for="privacySetupBioCheckbox" style="margin-top:14px;">
+          <input type="checkbox" id="privacySetupBioCheckbox" class="auth-checkbox" />
+          <div>
+            <strong>Enable Fingerprint / Biometric Unlock</strong>
+            <span id="privacySetupBioHint">Checking hardware availability...</span>
+          </div>
+        </label>
+
+        <div id="privacySetupError" class="form-error" style="margin-top:10px;" role="alert"></div>
+
+        <div class="modal-footer" style="margin-top:16px; justify-content:space-between; gap:8px;">
+          <button type="button" id="privacySetupDisableBtn" class="btn btn-ghost-danger btn-sm is-hidden">Turn Off Lock</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button type="button" id="cancelPrivacySetupBtn" class="btn btn-secondary btn-sm">Cancel</button>
+            <button type="submit" id="privacySetupSaveBtn" class="btn btn-primary btn-sm">Save Privacy Lock</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="js/constants.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/auth-config.js"></script>
+  <script src="js/auth-service.js"></script>
+  <script src="js/auth-ui.js"></script>
+  <script src="js/privacy-lock.js"></script>
   <script src="js/vendor/jsqr.js"></script>
   <script src="js/vendor/qrcode.js"></script>
   <script src="js/upi.js"></script>

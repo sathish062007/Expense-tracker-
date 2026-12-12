@@ -2,6 +2,7 @@ package com.hasatz.expense;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -12,11 +13,16 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.hardware.biometrics.BiometricManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.hardware.fingerprint.FingerprintManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.CancellationSignal;
 import android.provider.ContactsContract;
 import android.provider.Settings;
 import android.util.Base64;
+import androidx.core.content.ContextCompat;
 
 import androidx.activity.result.ActivityResult;
 
@@ -339,6 +345,38 @@ public class HasatzUpiPlugin extends Plugin {
             copyIfPresent(data, payload, "txnRef");
             copyIfPresent(data, payload, "ApprovalRefNo");
             copyIfPresent(data, payload, "responseCode");
+
+            android.os.Bundle extras = data.getExtras();
+            if (extras != null) {
+                StringBuilder synth = new StringBuilder();
+                for (String key : extras.keySet()) {
+                    Object valObj = extras.get(key);
+                    if (valObj == null) continue;
+                    String val = String.valueOf(valObj).trim();
+                    if (val.isEmpty()) continue;
+                    String lower = key.toLowerCase(Locale.ROOT);
+                    if ("response".equals(lower) && rawResponse.isEmpty()) {
+                        rawResponse = val;
+                    } else if ("status".equals(lower) || "txnstatus".equals(lower)) {
+                        if (!payload.has("Status")) payload.put("Status", val);
+                    } else if ("txnid".equals(lower)) {
+                        if (!payload.has("txnId")) payload.put("txnId", val);
+                    } else if ("txnref".equals(lower)) {
+                        if (!payload.has("txnRef")) payload.put("txnRef", val);
+                    } else if ("approvalrefno".equals(lower)) {
+                        if (!payload.has("ApprovalRefNo")) payload.put("ApprovalRefNo", val);
+                    } else if ("responsecode".equals(lower)) {
+                        if (!payload.has("responseCode")) payload.put("responseCode", val);
+                    }
+                    if (!"response".equals(lower)) {
+                        if (synth.length() > 0) synth.append("&");
+                        synth.append(key).append("=").append(val);
+                    }
+                }
+                if (rawResponse.isEmpty() && synth.length() > 0) {
+                    rawResponse = synth.toString();
+                }
+            }
         }
         payload.put("response", rawResponse);
 
@@ -423,5 +461,153 @@ public class HasatzUpiPlugin extends Plugin {
         } catch (Exception ignored) {
             return "";
         }
+    }
+
+    @PluginMethod
+    public void canUseBiometric(PluginCall call) {
+        JSObject ret = new JSObject();
+        boolean available = false;
+        String mode = "none";
+        String reason = "";
+
+        try {
+            Context ctx = getContext();
+            KeyguardManager km = (KeyguardManager) ctx.getSystemService(Context.KEYGUARD_SERVICE);
+            boolean deviceSecure = km != null && km.isDeviceSecure();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                BiometricManager bm = ctx.getSystemService(BiometricManager.class);
+                if (bm != null) {
+                    int canAuth = bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK);
+                    if (canAuth == BiometricManager.BIOMETRIC_SUCCESS) {
+                        available = true;
+                        mode = "biometric";
+                    } else if (deviceSecure) {
+                        available = true;
+                        mode = "device_credential";
+                    } else {
+                        reason = "No fingerprint or screen lock enrolled on device.";
+                    }
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                FingerprintManager fm = (FingerprintManager) ctx.getSystemService(Context.FINGERPRINT_SERVICE);
+                if (fm != null && fm.isHardwareDetected() && fm.hasEnrolledFingerprints()) {
+                    available = true;
+                    mode = "biometric";
+                } else if (deviceSecure) {
+                    available = true;
+                    mode = "device_credential";
+                } else {
+                    reason = "Fingerprint hardware unavailable or not enrolled.";
+                }
+            }
+        } catch (Exception e) {
+            reason = e.getMessage();
+        }
+
+        ret.put("available", available);
+        ret.put("mode", mode);
+        ret.put("reason", reason);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void authenticateBiometric(PluginCall call) {
+        String title = call.getString("title", "Unlock HASATZ EXPENSE");
+        String subtitle = call.getString("subtitle", "Verify your fingerprint to view your expenses");
+        String negativeText = call.getString("negativeText", "Use Privacy PIN");
+
+        Activity activity = getActivity();
+        if (activity == null) {
+            call.reject("Activity unavailable for biometric verification.");
+            return;
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            activity.runOnUiThread(() -> {
+                try {
+                    BiometricPrompt.Builder builder = new BiometricPrompt.Builder(activity)
+                        .setTitle(title)
+                        .setSubtitle(subtitle);
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        builder.setAllowedAuthenticators(
+                            BiometricManager.Authenticators.BIOMETRIC_WEAK |
+                            BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                        );
+                    } else {
+                        builder.setNegativeButton(
+                            negativeText,
+                            ContextCompat.getMainExecutor(activity),
+                            (dialog, which) -> {
+                                JSObject res = new JSObject();
+                                res.put("authenticated", false);
+                                res.put("cancelled", true);
+                                res.put("usePin", true);
+                                call.resolve(res);
+                            }
+                        );
+                    }
+
+                    BiometricPrompt prompt = builder.build();
+                    CancellationSignal cancelSignal = new CancellationSignal();
+                    prompt.authenticate(
+                        cancelSignal,
+                        ContextCompat.getMainExecutor(activity),
+                        new BiometricPrompt.AuthenticationCallback() {
+                            @Override
+                            public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                                JSObject res = new JSObject();
+                                res.put("authenticated", true);
+                                res.put("method", "biometric");
+                                call.resolve(res);
+                            }
+
+                            @Override
+                            public void onAuthenticationError(int errorCode, CharSequence errString) {
+                                JSObject res = new JSObject();
+                                res.put("authenticated", false);
+                                res.put("cancelled", errorCode == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED
+                                    || errorCode == BiometricPrompt.BIOMETRIC_ERROR_NEGATIVE_BUTTON
+                                    || errorCode == BiometricPrompt.BIOMETRIC_ERROR_CANCELED);
+                                res.put("error", errString != null ? errString.toString() : "Authentication cancelled");
+                                call.resolve(res);
+                            }
+
+                            @Override
+                            public void onAuthenticationFailed() {
+                                // Prompt stays open so the user can retry another finger
+                            }
+                        }
+                    );
+                } catch (Exception e) {
+                    call.reject("Biometric prompt failed: " + e.getMessage(), e);
+                }
+            });
+            return;
+        }
+
+        KeyguardManager km = (KeyguardManager) activity.getSystemService(Context.KEYGUARD_SERVICE);
+        if (km != null && km.isDeviceSecure()) {
+            Intent confirmIntent = km.createConfirmDeviceCredentialIntent(title, subtitle);
+            if (confirmIntent != null) {
+                startActivityForResult(call, confirmIntent, "handleDeviceCredentialResult");
+                return;
+            }
+        }
+        JSObject res = new JSObject();
+        res.put("authenticated", false);
+        res.put("error", "Biometric authentication is not supported on this Android version.");
+        call.resolve(res);
+    }
+
+    @ActivityCallback
+    private void handleDeviceCredentialResult(PluginCall call, ActivityResult result) {
+        JSObject res = new JSObject();
+        boolean ok = result != null && result.getResultCode() == Activity.RESULT_OK;
+        res.put("authenticated", ok);
+        res.put("cancelled", !ok);
+        res.put("method", "device_credential");
+        if (call != null) call.resolve(res);
     }
 }

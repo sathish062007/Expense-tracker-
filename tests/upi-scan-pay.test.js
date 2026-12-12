@@ -117,6 +117,24 @@ async function test(name, fn) {
     assert.strictEqual(u.get('cu'), 'INR');
     assert.strictEqual(u.get('tr'), 'HSZ123456');
     assert.strictEqual(u.get('mc'), '5912');
+    // Uses strict NPCI percent encoding (%20, literal @) rather than '+' or '%40'
+    assert.ok(built.uri.includes('pa=apollo@okicici'));
+    assert.ok(built.uri.includes('pn=Apollo%20Pharmacy'));
+    assert.ok(!built.uri.includes('+'));
+
+    // Unsigned static/P2P builds omit tr/mc so UPI apps preserve prefilled amount
+    const unsigned = Upi.buildPaymentUri({
+      merchantUpiId: 'friend@ybl',
+      merchantName: 'Rahul Sharma',
+      amount: 125,
+      includeOrderRef: false,
+      note: 'Lunch split'
+    });
+    assert.strictEqual(unsigned.ok, true);
+    assert.ok(unsigned.uri.includes('pa=friend@ybl'));
+    assert.ok(unsigned.uri.includes('am=125.00'));
+    assert.ok(!unsigned.uri.includes('tr='));
+    assert.ok(!unsigned.uri.includes('mc='));
   });
 
   await test('parses Android UPI ActivityResult SUCCESS, FAILURE, PENDING, CANCELLED, and empty responses', () => {

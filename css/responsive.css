@@ -43,6 +43,11 @@
 }
 
 @media (max-width: 820px) {
+  .auth-screen {
+    padding: 18px 14px 28px;
+    justify-content: flex-start;
+  }
+
   .auth-card {
     grid-template-columns: 1fr;
     max-width: 480px;
@@ -51,8 +56,57 @@
   .auth-showcase {
     border-right: none;
     border-bottom: 1px solid var(--border-color);
-    padding: 24px 22px;
-    gap: 16px;
+    padding: 20px 18px 18px;
+    gap: 14px;
+  }
+
+  .auth-brand-row {
+    justify-content: center;
+  }
+
+  .auth-robot-stage {
+    padding: 14px 12px 12px;
+  }
+
+  .hasatz-robot {
+    width: 142px;
+    margin-bottom: 2px;
+  }
+
+  .widget-calc,
+  .stage-leaf,
+  .auth-showcase-sub {
+    display: none;
+  }
+
+  .widget-chart {
+    top: 10px;
+    left: 10px;
+    width: 64px;
+    padding: 5px 8px;
+  }
+
+  .float-coin.coin-1 {
+    top: 10px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
+  }
+
+  .float-coin.coin-2 {
+    top: 76px;
+    left: 10px;
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+  }
+
+  .widget-wallet {
+    top: 74px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
   }
 
   .auth-feature-list {
@@ -60,7 +114,7 @@
   }
 
   .auth-form-panel {
-    padding: 26px 22px;
+    padding: 24px 20px;
   }
 }
 
@@ -401,12 +455,23 @@
   }
 
   .auth-screen {
-    padding: 14px 12px;
+    padding: 12px 10px 22px;
   }
 
-  .auth-showcase,
+  .auth-showcase {
+    padding: 16px 14px;
+  }
+
   .auth-form-panel {
-    padding: 20px 16px;
+    padding: 20px 15px;
+  }
+
+  .hasatz-robot {
+    width: 126px;
+  }
+
+  .decor-leaf {
+    display: none;
   }
 
   .upi-apps-grid {

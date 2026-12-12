@@ -523,14 +523,22 @@
     const orderRef = Upi.generateOrderRef();
 
     const plugin = Upi.getNativeUpiPlugin();
+    const isSignedQr = Boolean(scanState.currentQr.isSignedQr);
 
+    // Preserve signed merchant metadata if present; for static/personal QRs & contacts, omit unsigned `tr`/`mc`
+    // so GPay, PhonePe, Paytm, and BHIM never strip or block the prefilled ₹ amount.
     const built = Upi.buildPaymentUri({
       merchantUpiId: scanState.currentQr.merchantUpiId,
       merchantName: scanState.currentQr.merchantName,
       amount: amtCheck.amount,
-      orderRef,
+      orderRef: isSignedQr && scanState.currentQr.qrTxnRef ? scanState.currentQr.qrTxnRef : orderRef,
+      includeOrderRef: isSignedQr,
       note: note || scanState.currentQr.note || `Payment to ${scanState.currentQr.merchantName}`,
       mcc: scanState.currentQr.mcc,
+      sign: scanState.currentQr.sign,
+      orgid: scanState.currentQr.orgid,
+      mode: scanState.currentQr.mode,
+      purpose: scanState.currentQr.purpose,
       schemePrefix: 'upi://pay'
     });
 
@@ -541,7 +549,7 @@
 
     const standardUri = built.standardUri || built.uri;
     const intentRecord = {
-      orderRef: built.orderRef,
+      orderRef,
       merchantUpiId: scanState.currentQr.merchantUpiId,
       merchantName: scanState.currentQr.merchantName,
       amount: built.amount,
@@ -569,6 +577,7 @@
     const qrWrapEl = document.getElementById('payQrRenderWrap');
     const qrBoxEl = document.getElementById('payQrSvgBox');
     const directLinkEl = document.getElementById('directUpiLaunchLink');
+    const universalLinkEl = document.getElementById('universalUpiLaunchLink');
     const clientConfirmBox = document.getElementById('verifyingClientConfirmBox');
     const verifyUtrInput = document.getElementById('verifyingUtrInput');
     const confirmPaidBtn = document.getElementById('verifyingConfirmPaidBtn');
@@ -613,6 +622,11 @@
 
     if (directLinkEl) {
       directLinkEl.setAttribute('href', browserLaunchUrl);
+      directLinkEl.textContent = intentRecord.packageName ? `Open ${intentRecord.appName}` : 'Open UPI App';
+    }
+    if (universalLinkEl) {
+      universalLinkEl.setAttribute('href', standardUri);
+      universalLinkEl.classList.toggle('is-hidden', !intentRecord.packageName);
     }
     if (qrBoxEl && qrWrapEl) {
       const svgMarkup = Upi.renderPaymentQrSvg(standardUri);
@@ -653,21 +667,46 @@
     clearWebReturnWatcher();
     let backgrounded = false;
 
+    const handleBrowserReturn = () => {
+      if (!scanState.activeIntent || scanState.activeIntent.orderRef !== orderRef || scanState.step !== 'verifying') {
+        return;
+      }
+      clearWebReturnWatcher();
+      const vCfg = Verifier.loadVerifierConfig();
+      const hasBackendVerifier = Verifier.isValidEndpointUrl(vCfg.verifyEndpointUrl);
+      if (hasBackendVerifier) {
+        processReturnFromUpi({ appOrderId: orderRef });
+        return;
+      }
+
+      // On mobile browsers without a PSP webhook, keep the clean confirmation card active
+      // instead of flashing an alarming "status unknown" warning screen.
+      const intent = scanState.activeIntent;
+      const spinnerEl = document.getElementById('verifyingSpinner');
+      const clientConfirmBox = document.getElementById('verifyingClientConfirmBox');
+      const confirmPaidBtn = document.getElementById('verifyingConfirmPaidBtn');
+      const manualCheckBtn = document.getElementById('manualCheckReturnBtn');
+      if (spinnerEl) spinnerEl.classList.add('is-hidden');
+      if (clientConfirmBox) clientConfirmBox.classList.remove('is-hidden');
+      if (confirmPaidBtn) confirmPaidBtn.classList.remove('is-hidden');
+      if (manualCheckBtn) manualCheckBtn.classList.add('is-hidden');
+      document.getElementById('verifyingTitle').textContent = `Returned from ${intent.appName || 'UPI App'}`;
+      document.getElementById('verifyingSub').textContent = `Did your ${UI.formatMoney(intent.amount)} payment to ${intent.merchantName} succeed? Tap "I Paid — Add to Expenses" below to log it.`;
+    };
+
     const onReturn = () => {
       if (document.visibilityState === 'hidden') {
         backgrounded = true;
         return;
       }
-      if (backgrounded && scanState.activeIntent && scanState.activeIntent.orderRef === orderRef && scanState.step === 'verifying') {
-        clearWebReturnWatcher();
-        processReturnFromUpi({ appOrderId: orderRef });
+      if (backgrounded) {
+        handleBrowserReturn();
       }
     };
 
     const onFocus = () => {
-      if (backgrounded && scanState.activeIntent && scanState.activeIntent.orderRef === orderRef && scanState.step === 'verifying') {
-        clearWebReturnWatcher();
-        processReturnFromUpi({ appOrderId: orderRef });
+      if (backgrounded) {
+        handleBrowserReturn();
       }
     };
 
@@ -822,6 +861,7 @@
     const descEl = document.getElementById('reconcileDesc');
     const statusLabelEl = document.getElementById('reconcileStatusLabel');
 
+    const saveBtnEl = document.getElementById('reconcileManualSaveBtn');
     const status = (verification && verification.paymentStatus) || 'UNKNOWN';
     if (bannerEl) {
       bannerEl.className = `pay-reconcile-banner ${status.toLowerCase()}`;
@@ -831,18 +871,22 @@
       titleEl.textContent = 'Payment Failed';
       descEl.textContent = verification.message || 'Your payment failed in the UPI app. No expense was added to Hasatz.';
       statusLabelEl.textContent = 'Failed (Not Saved)';
+      if (saveBtnEl) saveBtnEl.textContent = 'I Paid — Record Manually';
     } else if (status === 'CANCELLED') {
       titleEl.textContent = 'Payment Cancelled';
       descEl.textContent = 'You cancelled or exited the UPI flow before authorizing. No expense was recorded.';
       statusLabelEl.textContent = 'Cancelled (Not Saved)';
+      if (saveBtnEl) saveBtnEl.textContent = 'Yes, I Paid — Save Expense';
     } else if (status === 'PENDING') {
       titleEl.textContent = 'Payment Pending Bank Confirmation';
-      descEl.textContent = 'Payment is submitted/pending at your bank. Refresh once confirmed, or record manually if debited.';
+      descEl.textContent = 'Payment is submitted/pending at your bank. Refresh once confirmed, or confirm manually if debited.';
       statusLabelEl.textContent = 'Pending (Not Saved)';
+      if (saveBtnEl) saveBtnEl.textContent = 'Yes, I Paid — Save Expense';
     } else {
-      titleEl.textContent = 'Payment status unknown — confirm transaction';
-      descEl.textContent = 'Automatic settlement confirmation was not received from the UPI app. Check your UPI app history — if debited, confirm below to record this expense.';
-      statusLabelEl.textContent = 'Awaiting Confirmation';
+      titleEl.textContent = 'Confirm Your UPI Payment';
+      descEl.textContent = `Did your ${UI.formatMoney(intent.amount)} payment to ${intent.merchantName} succeed in your UPI app? Tap below to save it to Hasatz Expenses.`;
+      statusLabelEl.textContent = 'Awaiting Your Confirmation';
+      if (saveBtnEl) saveBtnEl.textContent = 'Yes, I Paid — Add to Expenses';
     }
 
     document.getElementById('reconcileMerchantName').textContent = `${intent.merchantName} (${intent.merchantUpiId})`;

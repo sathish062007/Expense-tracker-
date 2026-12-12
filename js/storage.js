@@ -87,94 +87,100 @@
     return `${KEYS.USER_DATA_PREFIX}${normalizeEmail(email)}`;
   }
 
-  function getCurrentUser() {
-    const session = safeParse(localStorage.getItem(KEYS.SESSION), null);
-    if (!session || !session.email) return null;
-    const users = loadUsersMap();
-    const user = users[normalizeEmail(session.email)];
-    if (!user) return null;
-    return {
-      name: user.name,
-      email: user.email,
-      avatar: user.avatar || '',
-      originalAvatar: user.originalAvatar || user.avatar || ''
-    };
+  function readSessionRecord() {
+    if (typeof sessionStorage !== 'undefined') {
+      const tabSession = safeParse(sessionStorage.getItem(KEYS.SESSION), null);
+      if (tabSession && tabSession.email) return tabSession;
+    }
+    if (typeof localStorage !== 'undefined') {
+      const savedSession = safeParse(localStorage.getItem(KEYS.SESSION), null);
+      if (savedSession && savedSession.email) return savedSession;
+    }
+    return null;
   }
 
-  function registerUser({ name, email, passcode }) {
-    const cleanEmail = normalizeEmail(email);
-    const cleanName = String(name || '').trim();
-    const cleanPass = String(passcode || '');
+  function saveAuthSession(session, rememberMe) {
+    if (!session || !session.email) return;
+    const payload = JSON.stringify({
+      email: normalizeEmail(session.email),
+      name: session.name || '',
+      avatar: session.avatar || '',
+      authProvider: session.authProvider || 'backend',
+      token: session.token || '',
+      rememberMe: Boolean(rememberMe),
+      signedInAt: new Date().toISOString()
+    });
+    if (rememberMe) {
+      if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(KEYS.SESSION);
+      if (typeof localStorage !== 'undefined') localStorage.setItem(KEYS.SESSION, payload);
+    } else {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(KEYS.SESSION);
+      if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(KEYS.SESSION, payload);
+    }
+  }
 
-    if (!cleanName || cleanName.length < 2) {
-      return { ok: false, error: 'Please enter your full name (at least 2 characters).' };
-    }
-    if (!isValidEmail(cleanEmail)) {
-      return { ok: false, error: 'Please enter a valid email address (e.g., name@gmail.com).' };
-    }
-    if (cleanPass.length < 4) {
-      return { ok: false, error: 'Please enter a password or PIN with at least 4 characters.' };
-    }
+  function getAuthSession() {
+    return readSessionRecord();
+  }
 
+  function syncAuthenticatedUserProfile(profile) {
+    if (!profile || !profile.email) return null;
+    const cleanEmail = normalizeEmail(profile.email);
     const users = loadUsersMap();
-    if (users[cleanEmail]) {
-      return { ok: false, code: 'EXISTS', error: 'An account with this email already exists. Please sign in.' };
-    }
-
-    users[cleanEmail] = {
-      name: cleanName,
+    const existing = users[cleanEmail] || {};
+    const updated = {
+      name: String(profile.name || existing.name || cleanEmail.split('@')[0]).trim(),
       email: cleanEmail,
-      passcode: cleanPass,
-      createdAt: new Date().toISOString()
+      avatar: existing.avatar || profile.avatar || '',
+      originalAvatar: existing.originalAvatar || existing.avatar || profile.avatar || '',
+      authProvider: profile.authProvider || existing.authProvider || 'backend',
+      createdAt: existing.createdAt || profile.createdAt || new Date().toISOString()
     };
+    // Ensure plain-text passcodes are never persisted in localStorage
+    delete updated.passcode;
+    users[cleanEmail] = updated;
     saveUsersMap(users);
 
-    // Initialize clean empty ledger for this email (no pre-seeded entry values)
-    const initialData = {
-      transactions: [],
-      budgets: global.HasatzConstants.DEFAULT_BUDGETS,
-      activeMonth: getCurrentYearMonth()
-    };
-    localStorage.setItem(getUserDataKey(cleanEmail), JSON.stringify(initialData));
-    localStorage.setItem(KEYS.SESSION, JSON.stringify({ email: cleanEmail }));
+    const dataKey = getUserDataKey(cleanEmail);
+    if (typeof localStorage !== 'undefined' && !localStorage.getItem(dataKey)) {
+      const initialData = {
+        transactions: [],
+        budgets: global.HasatzConstants.DEFAULT_BUDGETS,
+        activeMonth: getCurrentYearMonth()
+      };
+      localStorage.setItem(dataKey, JSON.stringify(initialData));
+    }
 
-    return { ok: true, user: { name: cleanName, email: cleanEmail } };
+    return {
+      name: updated.name,
+      email: updated.email,
+      avatar: updated.avatar,
+      originalAvatar: updated.originalAvatar,
+      authProvider: updated.authProvider
+    };
   }
 
-  function loginUser({ email, passcode }) {
-    const cleanEmail = normalizeEmail(email);
-    const cleanPass = String(passcode || '');
-
-    if (!isValidEmail(cleanEmail)) {
-      return { ok: false, error: 'Please enter a valid email address.' };
-    }
-    if (!cleanPass) {
-      return { ok: false, error: 'Please enter your password or PIN.' };
-    }
-
+  function getCurrentUser() {
+    const session = readSessionRecord();
+    if (!session || !session.email) return null;
+    const cleanEmail = normalizeEmail(session.email);
     const users = loadUsersMap();
     const user = users[cleanEmail];
     if (!user) {
       return {
-        ok: false,
-        code: 'NOT_FOUND',
-        error: 'No account found for this email. Create a new account to get started.'
+        name: session.name || cleanEmail.split('@')[0],
+        email: cleanEmail,
+        avatar: session.avatar || '',
+        originalAvatar: session.avatar || '',
+        authProvider: session.authProvider || 'backend'
       };
     }
-
-    if (user.passcode !== cleanPass) {
-      return { ok: false, error: 'Incorrect password / PIN for this email.' };
-    }
-
-    localStorage.setItem(KEYS.SESSION, JSON.stringify({ email: cleanEmail }));
     return {
-      ok: true,
-      user: {
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar || '',
-        originalAvatar: user.originalAvatar || user.avatar || ''
-      }
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar || session.avatar || '',
+      originalAvatar: user.originalAvatar || user.avatar || session.avatar || '',
+      authProvider: user.authProvider || session.authProvider || 'backend'
     };
   }
 
@@ -186,6 +192,7 @@
     if (originalDataUrl !== undefined) {
       users[cleanEmail].originalAvatar = originalDataUrl || '';
     }
+    delete users[cleanEmail].passcode;
     saveUsersMap(users);
     return {
       name: users[cleanEmail].name,
@@ -196,7 +203,8 @@
   }
 
   function logoutUser() {
-    localStorage.removeItem(KEYS.SESSION);
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(KEYS.SESSION);
+    if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(KEYS.SESSION);
   }
 
   /* ------------------------------------------------------------------------
@@ -554,8 +562,9 @@
     loadPopupTheme,
     savePopupTheme,
     getCurrentUser,
-    registerUser,
-    loginUser,
+    saveAuthSession,
+    getAuthSession,
+    syncAuthenticatedUserProfile,
     logoutUser,
     updateUserAvatar,
     loadUserBundle,
